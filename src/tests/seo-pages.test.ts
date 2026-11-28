@@ -12,7 +12,7 @@ import { GET as getRobots } from '../pages/robots.txt';
 import RoutesPage from '../pages/rutas.astro';
 import { GET as getSitemap } from '../pages/sitemap.xml';
 import TestPage from '../pages/test.astro';
-import { PLACEHOLDER_CONCEPT } from './concept-fixtures';
+import { PATH_ONLY_CONCEPT, PLACEHOLDER_CONCEPT, QUIZ_ONLY_CONCEPT } from './concept-fixtures';
 import { CONCEPT_IDS, getCollection } from './placeholder-collections.fakes';
 import { createPageRenderer } from './render';
 
@@ -20,6 +20,10 @@ vi.mock('astro:content', () => import('./placeholder-collections.fakes'));
 
 const SITE = import.meta.env.SITE!;
 const PLACEHOLDER_PATH = `/conceptos/${PLACEHOLDER_CONCEPT.slug}`;
+const PARTIAL_CONCEPTS = [
+  ['a quiz', `/conceptos/${QUIZ_ONLY_CONCEPT.slug}`],
+  ['a learning path', `/conceptos/${PATH_ONLY_CONCEPT.slug}`],
+] as const;
 
 type Render = Awaited<ReturnType<typeof createPageRenderer>>;
 type Page = Awaited<ReturnType<Render>>;
@@ -193,6 +197,21 @@ describe('placeholder concepts', () => {
         !published.has(path),
       );
     }
+  });
+});
+
+// Any content is enough to be indexed; a diagram is not required.
+describe.each(PARTIAL_CONCEPTS)('a concept with only %s', (_content, path) => {
+  it('is shown as an indexable page', () => {
+    const page = pages.get(path)!;
+
+    expect(page.document.querySelector('[data-pending]')).toBeNull();
+    expect(meta(page, 'robots')).toBeUndefined();
+    expect(canonicals(page)).toEqual([canonicalOf(path)]);
+  });
+
+  it('is listed in the sitemap', () => {
+    expect(sitemap).toContain(canonicalOf(path));
   });
 });
 

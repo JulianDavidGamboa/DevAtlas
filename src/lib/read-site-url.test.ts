@@ -3,6 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import type { AstroIntegration } from 'astro';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readSiteUrl } from './read-site-url';
 
@@ -69,12 +70,18 @@ describe('astro configuration', () => {
     vi.resetModules();
   });
 
-  it('builds the site from the value read for the project folder, and guards it', async () => {
-    const read = vi.fn(() => 'https://configured.test/');
+  /** The configuration of the project, with the given reader of SITE_URL. */
+  const loadConfig = async (read: () => string | undefined) => {
     vi.resetModules();
     vi.doMock('./read-site-url', () => ({ readSiteUrl: read }));
 
-    const { default: config } = await import('../../astro.config.mjs');
+    return (await import('../../astro.config.mjs')).default;
+  };
+
+  it('builds the site from the value read for the project folder, and guards it', async () => {
+    const read = vi.fn(() => 'https://configured.test/');
+
+    const config = await loadConfig(read);
 
     const projectRoot = fileURLToPath(new URL('../../', import.meta.url));
     expect(read).toHaveBeenCalledExactlyOnceWith(projectRoot);
@@ -82,5 +89,31 @@ describe('astro configuration', () => {
     expect(
       (config.integrations as { name: string }[]).map((integration) => integration.name),
     ).toContain('dev-atlas:site-url');
+  });
+
+  /** A build without a site URL, as the guard of the configuration sees it. */
+  const buildWithoutSiteUrl = async (ci: string) => {
+    vi.stubEnv('CI', ci);
+    const config = await loadConfig(() => undefined);
+    const guard = (config.integrations as AstroIntegration[]).find(
+      (integration) => integration.name === 'dev-atlas:site-url',
+    )!;
+    const setup = guard.hooks['astro:config:setup'] as unknown as (options: object) => void;
+    const warn = vi.fn();
+
+    return { warn, run: () => setup({ command: 'build', logger: { warn } }) };
+  };
+
+  it('fails a CI build that has no site URL', async () => {
+    const { run } = await buildWithoutSiteUrl('true');
+
+    expect(run).toThrow(/SITE_URL/);
+  });
+
+  it('only warns when that build is not in CI', async () => {
+    const { run, warn } = await buildWithoutSiteUrl('');
+
+    expect(run).not.toThrow();
+    expect(warn).toHaveBeenCalledOnce();
   });
 });
