@@ -36,11 +36,18 @@ export interface Filters {
 
 export const DEFAULT_FILTERS: Filters = { area: DEFAULT_AREA, level: ALL, query: '' };
 
-const levelRank = (concept: ConceptSummary) => LEVEL_IDS.indexOf(concept.level);
-const position = (concept: ConceptSummary) => concept.order ?? Number.MAX_SAFE_INTEGER;
+/** Concepts without a level (the AWS ones) all rank the same. */
+const levelRank = ({ level }: Partial<Pick<ConceptSummary, 'level'>>) =>
+  level ? LEVEL_IDS.indexOf(level) : 0;
+const position = (concept: Pick<ConceptSummary, 'order'>) =>
+  concept.order ?? Number.MAX_SAFE_INTEGER;
 
 /** By level, then explicit order, then title. */
-export function sortConcepts(concepts: readonly ConceptSummary[]): ConceptSummary[] {
+export function sortConcepts<
+  Concept extends Omit<ConceptSummary, 'area' | 'level'> & Partial<Pick<ConceptSummary, 'level'>>,
+>(
+  concepts: readonly Concept[],
+): Concept[] {
   return [...concepts].sort(
     (a, b) =>
       levelRank(a) - levelRank(b) ||

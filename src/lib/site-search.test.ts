@@ -63,6 +63,44 @@ describe('buildSearchIndex', () => {
   });
 });
 
+describe('AWS concepts in the search', () => {
+  const withAws = buildSearchIndex({
+    concepts: [],
+    areas: [],
+    terms: [],
+    routes: [],
+    aws: [
+      {
+        slug: 'cola',
+        title: 'Cola de prueba',
+        summary: 'Resumen.',
+        services: ['Servicio Zeta', 'Otro Servicio'],
+      },
+    ],
+  });
+
+  it('are concepts that lead to the AWS section', () => {
+    expect(withAws).toEqual([
+      {
+        kind: 'concept',
+        title: 'Cola de prueba',
+        description: 'Resumen.',
+        area: 'AWS Developer Servicio Zeta Otro Servicio',
+        href: '/aws/cola',
+      },
+    ]);
+  });
+
+  it('are found by the name of the section', () => {
+    expect(titles(searchEntries(withAws, 'aws developer'))).toEqual(['Cola de prueba']);
+  });
+
+  it('are found by the names of their services', () => {
+    expect(titles(searchEntries(withAws, 'zeta'))).toEqual(['Cola de prueba']);
+    expect(titles(searchEntries(withAws, 'otro servicio'))).toEqual(['Cola de prueba']);
+  });
+});
+
 describe('searchEntries', () => {
   it('returns everything, grouped by kind, for a blank query', () => {
     expect(titles(searchEntries(index, '  '))).toEqual([

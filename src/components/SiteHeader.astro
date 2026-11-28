@@ -18,7 +18,13 @@ const { pathname } = Astro.url;
         MAIN_NAV.map((item) => (
           <li>
             <a href={item.href} aria-current={getAriaCurrent(item, pathname)}>
-              {item.label}
+              {item.shortLabel ? (
+                <span>
+                  {item.shortLabel}<span class="label-rest">{item.label.slice(item.shortLabel.length)}</span>
+                </span>
+              ) : (
+                item.label
+              )}
             </a>
           </li>
         ))
@@ -166,7 +172,7 @@ const { pathname } = Astro.url;
   }
 
   /* Narrow screens: brand and actions share a row, the navigation sits below. */
-  @media (max-width: 819px) {
+  @media (max-width: 959px) {
     .site-header {
       row-gap: 8px;
       column-gap: 12px;
@@ -183,6 +189,21 @@ const { pathname } = Astro.url;
 
     .main-nav ul {
       column-gap: clamp(16px, 6vw, 32px);
+    }
+  }
+
+  /*
+   * Phones: the labels are shortened to keep one row. The rest of each name is
+   * only hidden from sight, so screen readers still say it.
+   */
+  @media (max-width: 499px) {
+    .label-rest {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
   }
 

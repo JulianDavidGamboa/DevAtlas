@@ -1,10 +1,10 @@
 ---
-// "Código real": one tab per language, highlighted while building the page.
+// "Código real": one tab per provided language, highlighted while building the page.
 import { Code } from 'astro:components';
 import type { ConceptData } from '../../lib/content-schema';
 
 interface Props {
-  code: NonNullable<ConceptData['code']>;
+  code: Partial<NonNullable<ConceptData['code']>>;
   intro?: string | undefined;
 }
 

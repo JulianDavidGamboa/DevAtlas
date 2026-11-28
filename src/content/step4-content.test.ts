@@ -189,8 +189,10 @@ describe('glossary and search content', () => {
   it('indexes every concept, term and route', async () => {
     const [index, terms] = await Promise.all([loadSearchIndex(), loadGlossary()]);
     const count = (kind: string) => index.filter((entry) => entry.kind === kind).length;
+    // AWS concepts are listed among the concepts too, from their own collection.
+    const generic = index.filter((entry) => entry.href.startsWith('/conceptos/'));
 
-    expect([count('concept'), count('term'), count('route')]).toEqual([
+    expect([generic.length, count('term'), count('route')]).toEqual([
       CONCEPT_IDS.length,
       terms.length,
       LEVEL_IDS.length,

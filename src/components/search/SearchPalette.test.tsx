@@ -69,6 +69,25 @@ const selected = () =>
 const status = () => browser.find('[role="status"]').textContent;
 const kind = (id: string) => browser.find<HTMLButtonElement>(`button[data-kind="${id}"]`);
 
+describe('an entry without a level', () => {
+  it('shows no level tag', async () => {
+    browser = createBrowser();
+    const { level: _level, ...unleveled } = entry('concept', 'Sin nivel');
+    await browser.hydrate(
+      <SearchPalette
+        entries={[unleveled, entry('concept', 'Con nivel')]}
+        variant="page"
+        navigate={navigate as never}
+      />,
+    );
+
+    expect(options().map((node) => node.textContent!.replace(/\s+/g, ' ').trim())).toEqual([
+      'SSin nivel About Sin nivel ↵',
+      'CCon nivel About Con nivel JUNIOR↵',
+    ]);
+  });
+});
+
 describe('combobox semantics', () => {
   it('connects the input with the list of results', async () => {
     await load();

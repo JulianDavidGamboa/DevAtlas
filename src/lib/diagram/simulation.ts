@@ -1,10 +1,26 @@
 // Pure simulation of a diagram, ported from design/Concept.dc.html. Every
 // function returns a new state: nothing here touches the DOM, the clock or
 // Math.random, so the same inputs always give the same result.
+import {
+  admit,
+  closedCircuit,
+  openCircuit,
+  report,
+  retryDelay,
+  tickCircuit,
+  type Circuit,
+} from './calls';
 import { getLinkGeometry } from './geometry';
 import { nextRandom } from './random';
 import { pickTarget } from './routing';
-import type { DiagramDefinition, HealthLevel, StepDefinition } from './types';
+import type {
+  CallsDefinition,
+  DiagramDefinition,
+  HealthLevel,
+  MetricDefinition,
+  MetricReading,
+  StepDefinition,
+} from './types';
 
 export interface Packet {
   id: number;
@@ -23,9 +39,31 @@ export interface Packet {
   server?: string | undefined;
   /** Seconds left of work on it at the server. */
   processing?: number | undefined;
+  /** Calls made for it so far, in diagrams with calls. */
+  attempt?: number | undefined;
+  /** Seconds left at the caller before its next call. */
+  waiting?: number | undefined;
+  /** What its reply carries when it is not a normal one. */
+  result?: 'error' | 'degraded' | undefined;
+  /** Whether its call is the single one of a half-open circuit. */
+  probe?: boolean | undefined;
 }
 
-export type BurstKind = 'ok' | 'fail';
+export type BurstKind = 'ok' | 'fail' | 'degraded';
+
+/** A call that reached its target, in seconds of traffic. */
+export interface Arrival {
+  at: number;
+  retry: boolean;
+}
+
+/** A request whose reply reached the client, in seconds of traffic. */
+export interface Outcome {
+  at: number;
+  /** Calls it needed. */
+  calls: number;
+  result: Packet['result'];
+}
 
 export interface Burst {
   id: number;
@@ -71,11 +109,16 @@ export interface SimulationState {
   nextId: number;
   packets: Packet[];
   bursts: Burst[];
+  /** Only in steps with a circuit breaker. */
+  circuit?: Circuit | undefined;
+  arrivals: Arrival[];
+  /** The ones of the window of the computed readings. */
+  outcomes: Outcome[];
   levels: Levels;
   metrics: Record<string, MetricState>;
 }
 
-export const BURST_SECONDS: Record<BurstKind, number> = { ok: 0.45, fail: 0.65 };
+export const BURST_SECONDS: Record<BurstKind, number> = { ok: 0.45, fail: 0.65, degraded: 0.65 };
 export const FLASH_SECONDS = 1.5;
 /** A failure mark is largest and still opaque at this age. */
 const STILL_FAILURE_AGE = BURST_SECONDS.fail * 0.45;
@@ -90,6 +133,13 @@ export function clampStep(diagram: DiagramDefinition, step: number): number {
 }
 
 const stepOf = (diagram: DiagramDefinition, step: number): StepDefinition => diagram.steps[step]!;
+
+/** The strategy a step fixes, or nothing where the choice of the reader applies. */
+export function fixedAlgorithm(diagram: DiagramDefinition, step: number): string | undefined {
+  const { retry } = stepOf(diagram, step);
+
+  return retry === 'selected' ? undefined : retry;
+}
 
 /** Open connections of each server that the diagram lists. */
 export function activeConnections(
@@ -110,15 +160,28 @@ export function isOutageDetected(diagram: DiagramDefinition, state: SimulationSt
   return outage !== undefined && state.elapsed > outage.detectAfter;
 }
 
-function targetLevels(diagram: DiagramDefinition, index: number): Levels {
-  const step = stepOf(diagram, index);
+/** Targets that got more calls than they can handle in the last window. */
+function swamped(diagram: DiagramDefinition, { step, elapsed, arrivals }: Traffic): string[] {
+  const capacity = diagram.calls?.capacity;
+  if (!capacity || stepOf(diagram, step).hidesOverload) return [];
+  const recent = arrivals.filter((call) => call.at > elapsed - capacity.seconds).length;
+
+  return recent > capacity.calls
+    ? stepOf(diagram, step).routing.targets.map((target) => target.entity)
+    : [];
+}
+
+type Traffic = Pick<SimulationState, 'step' | 'elapsed' | 'arrivals'>;
+
+function targetLevels(diagram: DiagramDefinition, state: Traffic): Levels {
+  const step = stepOf(diagram, state.step);
   const on = (ids: readonly { id: string }[], active: readonly string[] = []) =>
     Object.fromEntries(ids.map(({ id }) => [id, active.includes(id) ? 1 : 0]));
 
   return {
     entities: on(diagram.entities, step.entities),
     links: on(diagram.links, step.links),
-    overload: on(diagram.entities, step.overloaded),
+    overload: on(diagram.entities, [...(step.overloaded ?? []), ...swamped(diagram, state)]),
     outage: on(diagram.entities, step.outage ? [step.outage.entity] : []),
   };
 }
@@ -140,6 +203,64 @@ function easeLevels(current: Levels, target: Levels, dt: number): Levels {
   ) as unknown as Levels;
 }
 
+/** Most retries that reached the target at once, among those of the window. */
+function peakTogether(
+  { togetherSeconds, history }: CallsDefinition,
+  { arrivals, elapsed }: SimulationState,
+): number {
+  const retries = arrivals.filter((call) => call.retry);
+
+  return retries
+    .filter(({ at }) => at > elapsed - history.seconds)
+    .reduce((peak, { at }) => {
+      const together = retries.filter(
+        (other) => other.at > at - togetherSeconds && other.at <= at,
+      ).length;
+
+      return Math.max(peak, together);
+    }, 0);
+}
+
+/** A reading worked out from the calls of the last seconds. */
+function computed(
+  diagram: DiagramDefinition,
+  state: SimulationState,
+  { source, warnAt = Infinity, badAt = Infinity }: MetricDefinition,
+): MetricReading {
+  const { circuit, outcomes, elapsed } = state;
+  const calls = diagram.calls!;
+  if (source === 'circuit') {
+    const names = calls.circuit;
+    if (!circuit) return { value: names.none, level: 'none' };
+    const levels = { closed: 'good', open: 'bad', 'half-open': 'warn' } as const;
+
+    return { value: names[circuit.status], level: levels[circuit.status] };
+  }
+
+  const graded = (amount: number, value: string): MetricReading => ({
+    value,
+    level: amount >= badAt ? 'bad' : amount >= warnAt ? 'warn' : 'good',
+  });
+  if (source === 'together') {
+    const peak = peakTogether(calls, state);
+
+    return graded(peak, String(peak));
+  }
+  const recent = outcomes.filter(({ at }) => at > elapsed - calls.history.seconds);
+  if (recent.length === 0) return { value: calls.pending, level: 'none' };
+  if (source === 'attempts') {
+    const mean = recent.reduce((sum, outcome) => sum + outcome.calls, 0) / recent.length;
+
+    // The diagrams are written in Spanish.
+    return graded(mean, mean.toFixed(1).replace('.', ','));
+  }
+  const ending = source === 'errors' ? 'error' : 'degraded';
+  const matching = recent.filter(({ result }) => result === ending).length;
+  const share = Math.round((100 * matching) / recent.length);
+
+  return graded(share, `${share}%`);
+}
+
 function readMetrics(
   diagram: DiagramDefinition,
   state: SimulationState,
@@ -152,8 +273,9 @@ function readMetrics(
   };
 
   return Object.fromEntries(
-    diagram.metrics.map(({ id }) => {
-      const { value, level } = readings[id]!;
+    diagram.metrics.map((metric) => {
+      const { id } = metric;
+      const { value, level } = metric.source ? computed(diagram, state, metric) : readings[id]!;
       const previous = state.metrics[id];
       const changed = previous !== undefined && previous.value !== value;
 
@@ -176,12 +298,12 @@ export function settle(diagram: DiagramDefinition, state: SimulationState): Simu
     Object.entries(state.metrics).map(([id, metric]) => [id, { ...metric, changedAt: null }]),
   );
 
-  return { ...state, levels: targetLevels(diagram, state.step), metrics };
+  return { ...state, levels: targetLevels(diagram, state), metrics };
 }
 
 /** Whether nothing would change on screen if only time passed, traffic aside. */
 export function isSettled(diagram: DiagramDefinition, state: SimulationState): boolean {
-  const target = targetLevels(diagram, state.step);
+  const target = targetLevels(diagram, state);
 
   return (
     LEVEL_GROUPS.every((group) =>
@@ -198,40 +320,50 @@ export function createState(
   { step = 0, algorithm = diagram.defaultAlgorithm } = {},
 ): SimulationState {
   const index = clampStep(diagram, step);
+  const traffic = noTraffic(diagram, index);
 
   return withMetrics(diagram, {
     step: index,
     algorithm,
     time: 0,
-    elapsed: 0,
-    backlog: 0,
-    spawned: 0,
-    received: {},
     rotation: 0,
     seed: diagram.traffic.seed,
     nextId: 1,
-    packets: [],
-    bursts: [],
-    levels: targetLevels(diagram, index),
+    ...traffic,
+    levels: targetLevels(diagram, { step: index, ...traffic }),
     metrics: {},
   });
 }
 
-const noTraffic = {
-  elapsed: 0,
-  backlog: 0,
-  spawned: 0,
-  received: {},
-  packets: [],
-  bursts: [],
-};
+/** A step before its first request. */
+function noTraffic(diagram: DiagramDefinition, step: number) {
+  const { breaker } = stepOf(diagram, step);
+
+  return {
+    elapsed: 0,
+    // The first wave leaves as the step starts.
+    backlog: diagram.traffic.wave?.size ?? 0,
+    spawned: 0,
+    received: {},
+    packets: [] as Packet[],
+    bursts: [] as Burst[],
+    circuit: breaker && (breaker.startsOpen ? openCircuit(0) : closedCircuit()),
+    arrivals: [] as Arrival[],
+    outcomes: [] as Outcome[],
+    // Every run of a step with calls waits the same random times, so it is the
+    // one its texts describe.
+    ...(diagram.calls && { seed: diagram.traffic.seed }),
+  };
+}
 
 export function selectStep(
   diagram: DiagramDefinition,
   state: SimulationState,
   step: number,
 ): SimulationState {
-  return withMetrics(diagram, { ...state, ...noTraffic, step: clampStep(diagram, step) });
+  const index = clampStep(diagram, step);
+
+  return withMetrics(diagram, { ...state, ...noTraffic(diagram, index), step: index });
 }
 
 export function selectAlgorithm(
@@ -240,8 +372,14 @@ export function selectAlgorithm(
   algorithm: string,
 ): SimulationState {
   if (algorithm === state.algorithm) return state;
+  // Retry strategies are compared from a clean start, not over leftover calls.
+  const restart = stepOf(diagram, state.step).retry === 'selected';
 
-  return withMetrics(diagram, { ...state, algorithm, received: {} });
+  return withMetrics(diagram, {
+    ...state,
+    ...(restart ? noTraffic(diagram, state.step) : { received: {} }),
+    algorithm,
+  });
 }
 
 /** Restarts the step, bringing in again whatever it added to the previous one. */
@@ -258,7 +396,7 @@ export function replayStep(diagram: DiagramDefinition, state: SimulationState): 
 
   return withMetrics(diagram, {
     ...state,
-    ...noTraffic,
+    ...noTraffic(diagram, state.step),
     levels: {
       ...state.levels,
       entities: rewind(state.levels.entities, step.entities, previous?.entities),
@@ -273,8 +411,19 @@ function moveTraffic(
   state: SimulationState,
   dt: number,
 ): SimulationState {
-  const { traffic, clients } = diagram;
+  const { traffic, clients, calls } = diagram;
   const step = stepOf(diagram, state.step);
+  const breaker = step.breaker;
+  const retrying = step.retry === 'selected' ? state.algorithm : step.retry;
+  const retryStrategy = diagram.algorithms.find(({ id }) => id === retrying)?.strategy;
+  const wait = retryStrategy?.kind === 'retry' ? retryStrategy.wait : 'none';
+  let circuit = breaker && tickCircuit(state.circuit!, breaker, state.elapsed);
+  let outcomes = calls
+    ? state.outcomes.filter(({ at }) => at > state.elapsed - calls.history.seconds)
+    : state.outcomes;
+  let arrivals = calls
+    ? state.arrivals.filter((call) => call.at > state.elapsed - calls.history.seconds - 1)
+    : state.arrivals;
   const { via, targets } = step.routing;
   const geometry = getLinkGeometry(diagram);
   const strategy = diagram.algorithms.find(({ id }) => id === state.algorithm)!.strategy;
@@ -322,22 +471,27 @@ function moveTraffic(
 
   /** Requests sent during these seconds. */
   const sent: Packet[] = [];
+  const group = traffic.wave?.size ?? 1;
   backlog += dt * traffic.rate;
-  while (backlog >= 1) {
-    backlog -= 1;
-    const packet: Packet = {
-      id: nextId++,
-      route: [...via],
-      segment: 0,
-      distance: 0,
-      returning: false,
-      dwell: 0,
-      hidden: false,
-      client: sender(spawned),
-    };
-    spawned += 1;
-    // Without shared links there is no stop on the way: chosen as it is sent.
-    sent.push(via.length === 0 ? assign(packet) : packet);
+  while (backlog >= group) {
+    backlog -= group;
+    for (let place = 0; place < group; place += 1) {
+      // The requests of a wave leave one right after another.
+      const delay = place * (traffic.wave?.spacing ?? 0);
+      const packet: Packet = {
+        id: nextId++,
+        route: [...via],
+        segment: 0,
+        distance: 0,
+        returning: false,
+        dwell: delay,
+        hidden: delay > 0,
+        client: sender(spawned),
+      };
+      spawned += 1;
+      // Without shared links there is no stop on the way: chosen as it is sent.
+      sent.push(via.length === 0 ? assign(packet) : packet);
+    }
   }
 
   const failureRate = (link: string) =>
@@ -360,9 +514,75 @@ function moveTraffic(
     dwell: traffic.bounceDwell,
   });
 
+  /** The reply to a request that makes no further call. */
+  const giveUp = (packet: Packet): Packet => ({
+    ...packet,
+    route: [...via],
+    segment: via.length - 1,
+    distance: 0,
+    returning: true,
+    hidden: false,
+    waiting: undefined,
+    probe: undefined,
+    result: step.fallback ? 'degraded' : 'error',
+  });
+
+  /** Makes the next call of a request, unless the circuit stops it. */
+  const call = (packet: Packet): Packet => {
+    const gate = circuit && admit(circuit);
+    if (gate && !gate.allowed) return giveUp(packet);
+    circuit = gate?.circuit;
+    const placed = assign({ ...packet, route: [...via] });
+
+    return {
+      ...placed,
+      segment: via.length,
+      distance: 0,
+      hidden: false,
+      waiting: undefined,
+      result: undefined,
+      probe: gate?.probe || undefined,
+      ...(calls && { attempt: (packet.attempt ?? 0) + 1 }),
+    };
+  };
+
+  /** What the caller does with the reply to one of its calls. */
+  const receive = (packet: Packet): Packet => {
+    const ok = packet.result === undefined;
+    if (circuit && breaker) {
+      circuit = report(circuit, breaker, { ok, probe: packet.probe === true }, state.elapsed);
+    }
+    const reply = { ...packet, probe: undefined };
+    if (ok) return reply;
+    const blocked = circuit !== undefined && circuit.status !== 'closed';
+    if (blocked || packet.attempt! >= calls!.maxAttempts) return giveUp(reply);
+    const [random, nextSeed] = nextRandom(seed);
+    seed = nextSeed;
+
+    const waiting = retryDelay(wait, calls!, packet.attempt!, random);
+    const again: Packet = {
+      ...reply,
+      route: [...via],
+      segment: via.length - 1,
+      distance: 0,
+      returning: false,
+      hidden: false,
+      result: undefined,
+      waiting,
+    };
+
+    // Without a wait the next call leaves at once.
+    return waiting > 0 ? again : call(again);
+  };
+
   /** The packet after `dt` seconds, or nothing once its journey is over. */
   const move = (packet: Packet): Packet | undefined => {
     let next = { ...packet };
+    if (next.waiting !== undefined) {
+      next.waiting -= dt;
+
+      return next.waiting > 0 ? next : call(next);
+    }
     if (next.processing !== undefined) {
       next.processing -= dt;
 
@@ -380,7 +600,7 @@ function moveTraffic(
       next.route.length === via.length &&
       next.segment === via.length - 1 &&
       next.distance > 0;
-    if (leaving) next = { ...assign(next), segment: via.length, distance: 0 };
+    if (leaving) next = call(next);
 
     const linkId = next.route[next.segment]!;
     const link = geometry.get(linkId)!;
@@ -400,9 +620,18 @@ function moveTraffic(
       if (next.server !== undefined && next.segment === via.length) {
         count(next.server, -1);
         next.server = undefined;
+        if (calls) {
+          next = receive(next);
+          // It waits, calls again, or already set off with another reply.
+          if (!next.returning || next.segment !== via.length) return next;
+        }
       }
       if (next.segment > 0) return hop(next.segment - 1);
-      burst('ok', link.from);
+      burst(next.result === 'error' ? 'fail' : (next.result ?? 'ok'), link.from);
+      if (calls) {
+        const outcome = { at: state.elapsed, calls: next.attempt ?? 0, result: next.result };
+        outcomes = [...outcomes, outcome];
+      }
 
       return undefined;
     }
@@ -412,11 +641,14 @@ function moveTraffic(
       return { ...next, distance: link.length, dwell: traffic.segmentDwell, hidden: true };
     }
 
+    if (calls) arrivals = [...arrivals, { at: state.elapsed, retry: next.attempt! > 1 }];
     const [value, nextSeed] = nextRandom(seed);
     seed = nextSeed;
     if (value < failureRate(linkId)) {
-      if (next.server !== undefined) count(next.server, -1);
       burst('fail', link.to);
+      // A caller learns of it from the reply; otherwise the request is lost.
+      if (calls) return { ...reply(next), result: 'error' };
+      if (next.server !== undefined) count(next.server, -1);
 
       return undefined;
     }
@@ -429,6 +661,9 @@ function moveTraffic(
 
   return {
     ...state,
+    circuit,
+    arrivals,
+    outcomes,
     rotation,
     seed,
     nextId,
@@ -457,7 +692,7 @@ export function advance(
     ...state,
     time: state.time + seconds,
     elapsed: traffic ? state.elapsed + seconds : state.elapsed,
-    levels: easeLevels(state.levels, targetLevels(diagram, state.step), seconds),
+    levels: easeLevels(state.levels, targetLevels(diagram, state), seconds),
   };
   if (traffic) next = moveTraffic(diagram, next, seconds);
 

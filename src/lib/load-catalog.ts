@@ -1,4 +1,6 @@
 import { getCollection } from 'astro:content';
+import { buildAwsCatalog } from './aws-catalog';
+import { AWS_EXAM } from './aws-exam';
 import { buildCatalog, buildConceptPages } from './catalog';
 import { buildGlossary } from './glossary';
 import { buildTestQuestions } from './level-test';
@@ -22,6 +24,13 @@ export async function loadCatalog() {
 
 export async function loadConceptPages() {
   return buildConceptPages(await readCollections());
+}
+
+/** The AWS section, once its concepts agree with the exam and the generic ones. */
+export async function loadAwsCatalog() {
+  const [aws, concepts] = await Promise.all([getCollection('aws'), getCollection('concepts')]);
+
+  return buildAwsCatalog({ aws, concepts, exam: AWS_EXAM });
 }
 
 export async function loadRoutes() {
@@ -48,11 +57,18 @@ export async function loadLevelTest() {
 }
 
 export async function loadSearchIndex() {
-  const [{ areas, concepts }, terms, routes] = await Promise.all([
+  const [{ areas, concepts }, terms, routes, aws] = await Promise.all([
     loadCatalog(),
     loadGlossary(),
     loadRoutes(),
+    loadAwsCatalog(),
   ]);
 
-  return buildSearchIndex({ concepts, areas, terms, routes });
+  return buildSearchIndex({
+    concepts,
+    areas,
+    terms,
+    routes,
+    aws: aws.pages.map((page) => page.concept),
+  });
 }

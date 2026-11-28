@@ -2,10 +2,11 @@
 // ./definitions plus one entry here.
 import { loadBalancer } from './definitions/load-balancer';
 import { loadBalancerOverview } from './definitions/load-balancer-overview';
+import { retryAndDegradation } from './definitions/retry-and-degradation';
 import type { DiagramDefinition } from './types';
 
 const DIAGRAMS: ReadonlyMap<string, DiagramDefinition> = new Map(
-  [loadBalancer, loadBalancerOverview].map((diagram) => [diagram.id, diagram]),
+  [loadBalancer, loadBalancerOverview, retryAndDegradation].map((diagram) => [diagram.id, diagram]),
 );
 
 export const DIAGRAM_IDS: readonly string[] = [...DIAGRAMS.keys()];

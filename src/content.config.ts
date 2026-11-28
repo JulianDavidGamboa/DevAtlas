@@ -1,9 +1,10 @@
-// Content collections. Adding a concept only requires a new file in
-// src/content/concepts, named after its slug.
+// Content collections. Adding a concept only requires a new file named after its
+// slug, in src/content/concepts or in src/content/aws.
 import { defineCollection } from 'astro:content';
 import { file, glob } from 'astro/loaders';
 import {
   areaSchema,
+  awsConceptSchema,
   conceptSchema,
   glossarySchema,
   routeSchema,
@@ -18,6 +19,16 @@ const concepts = defineCollection({
     generateId: ({ entry }) => entry.replace(/\.mdx$/, ''),
   }),
   schema: conceptSchema,
+});
+
+/** Concepts of the AWS Developer section, listed only under /aws. */
+const aws = defineCollection({
+  loader: glob({
+    pattern: '**/*.mdx',
+    base: './src/content/aws',
+    generateId: ({ entry }) => entry.replace(/\.mdx$/, ''),
+  }),
+  schema: awsConceptSchema,
 });
 
 const areas = defineCollection({
@@ -40,4 +51,4 @@ const levelTest = defineCollection({
   schema: testQuestionSchema,
 });
 
-export const collections = { concepts, areas, glossary, routes, levelTest };
+export const collections = { concepts, aws, areas, glossary, routes, levelTest };

@@ -199,7 +199,9 @@ export default function SearchPalette({ entries, variant, navigate = goTo, onClo
                       </span>{' '}
                       <span className={styles.description}>{entry.description}</span>
                     </span>{' '}
-                    <span className={styles.tag}>{getLevelTag(entry.level)}</span>
+                    {entry.level && (
+                      <span className={styles.tag}>{getLevelTag(entry.level)}</span>
+                    )}
                     <kbd className={styles.enter} aria-hidden="true">
                       ↵
                     </kbd>

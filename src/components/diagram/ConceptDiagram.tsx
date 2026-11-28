@@ -1,11 +1,18 @@
 // The diagram of a concept page with its metrics and every control over it.
 import { useState } from 'react';
 import type { PlaybackStatus } from '../../lib/diagram/engine';
-import type { ChipFrame, LoadFrame, LoadRow } from '../../lib/diagram/frame';
+import type { ChipFrame, HistoryFrame, LoadFrame, LoadRow } from '../../lib/diagram/frame';
 import type { DiagramDefinition } from '../../lib/diagram/types';
 import styles from './ConceptDiagram.module.css';
 import DiagramScene from './DiagramScene';
 import { useAnimatedDiagram } from './useDiagram';
+
+/** Marks explained by a diagram that does not list its own. */
+const LEGEND: NonNullable<DiagramDefinition['legend']> = [
+  { mark: 'request', label: 'petición' },
+  { mark: 'reply', label: 'respuesta' },
+  { mark: 'failure', label: 'fallo' },
+];
 
 const TOGGLE_LABELS: Record<PlaybackStatus, string> = {
   playing: 'Pausar',
@@ -132,6 +139,40 @@ function Loads({ loads }: { loads: LoadFrame }) {
   );
 }
 
+/** Calls that reach the target over time. Like the metrics, not a live region. */
+function History({ history }: { history: HistoryFrame }) {
+  const { label, seconds, scale, bars, calls, retries } = history;
+
+  return (
+    <div className={styles.history} data-history="">
+      <p>
+        {label} · últimos {seconds} s
+      </p>
+      <div
+        className={styles.timeline}
+        role="img"
+        aria-label={`${label} en los últimos ${seconds} s: ${calls}, de las cuales ${retries} son reintentos`}
+      >
+        {bars.map((bar, index) => {
+          // A slice with more calls than the scale fills the whole height.
+          const full = Math.max(scale, bar.first + bar.retries);
+
+          return (
+            <span key={index} className={styles.slice} data-bar="">
+              <span className={styles.retried} style={{ height: `${(bar.retries / full) * 100}%` }} />
+              <span className={styles.first} style={{ height: `${(bar.first / full) * 100}%` }} />
+            </span>
+          );
+        })}
+      </div>
+      <p className={styles.keys}>
+        <span className={styles.first}>primer intento</span>
+        <span className={styles.retried}>reintento</span>
+      </p>
+    </div>
+  );
+}
+
 interface Props {
   definition: DiagramDefinition;
   /** Algorithms the concept offers, among the ones of the diagram. */
@@ -141,7 +182,8 @@ interface Props {
 
 export default function ConceptDiagram({ definition, algorithms, stepTitles }: Props) {
   const { engine, ref, snapshot } = useAnimatedDiagram<HTMLDivElement>(definition);
-  const { step, algorithm, status, frame } = snapshot;
+  const { step, algorithm, fixed, status, frame } = snapshot;
+  const fixedNote = `${definition.id}-fixed`;
   const total = definition.steps.length;
   const titleOf = (index: number) => stepTitles[index];
   const stepName = (index: number, prefix: string) =>
@@ -152,6 +194,7 @@ export default function ConceptDiagram({ definition, algorithms, stepTitles }: P
   if (!moved && step !== 0) setMoved(true);
 
   const choices = definition.algorithms.filter(({ id }) => algorithms.includes(id));
+  const choiceLabel = definition.choiceLabel ?? 'Algoritmo de reparto';
   const toggle = () => (status === 'playing' ? engine.pause() : engine.play());
   // The buttons at the ends stay focusable (aria-disabled), so a click on them
   // still arrives here and must not restart the step.
@@ -196,12 +239,16 @@ export default function ConceptDiagram({ definition, algorithms, stepTitles }: P
         <DiagramScene definition={definition} frame={frame} />
 
         {frame.loads && <Loads loads={frame.loads} />}
+        {frame.history && <History history={frame.history} />}
 
         <p className={styles.legend} data-legend="">
-          <span className={styles.request}>petición</span>
-          <span className={styles.reply}>respuesta</span>
-          <span className={styles.failure}>fallo</span>
+          {(definition.legend ?? LEGEND).map(({ mark, label }) => (
+            <span key={mark} className={styles[mark]}>
+              {label}
+            </span>
+          ))}
           {frame.loads?.rows.some((row) => row.clients) && <span>letra = cliente (una IP fija)</span>}
+          {frame.history && <span>métricas de los últimos {frame.history.seconds} s</span>}
           <span className={styles.disclaimer}>simulación con valores de ejemplo</span>
         </p>
       </div>
@@ -260,19 +307,30 @@ export default function ConceptDiagram({ definition, algorithms, stepTitles }: P
 
       {choices.length > 0 && (
         <div className={styles.algorithms} data-requires-js="">
-          <h2>Algoritmo de reparto</h2>
-          <div role="group" aria-label="Algoritmo de reparto" data-algorithms="">
+          <h2>{choiceLabel}</h2>
+          <div
+            role="group"
+            aria-label={choiceLabel}
+            aria-describedby={fixed ? fixedNote : undefined}
+            data-algorithms=""
+          >
             {choices.map(({ id, name }) => (
               <button
                 key={id}
                 type="button"
                 aria-pressed={id === algorithm}
+                disabled={fixed}
                 onClick={() => engine.setAlgorithm(id)}
               >
                 {name}
               </button>
             ))}
           </div>
+          {fixed && (
+            <p id={fixedNote} className={styles.fixedNote}>
+              Este paso usa siempre la misma opción.
+            </p>
+          )}
         </div>
       )}
     </div>

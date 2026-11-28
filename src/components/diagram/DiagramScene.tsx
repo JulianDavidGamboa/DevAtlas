@@ -1,17 +1,28 @@
 // Paints one frame of a diagram. Everything that moves comes from the frame; this
 // component decides only how things look (see design/Concept.dc.html).
 import { memo, type CSSProperties } from 'react';
-import type { DiagramFrame, EntityFrame } from '../../lib/diagram/frame';
+import type { CircuitFrame, DiagramFrame, EntityFrame, PacketFrame } from '../../lib/diagram/frame';
 import { getLinkGeometry } from '../../lib/diagram/geometry';
 import type { DiagramDefinition, EntityDefinition, EntityKind } from '../../lib/diagram/types';
 import { block } from '../../lib/isometric';
 import styles from './DiagramScene.module.css';
 
 /** Color family of each kind of entity. */
-const PALETTE: Record<EntityKind, string> = { server: 'blue', balancer: 'orange', clients: 'slab' };
+const PALETTE: Record<EntityKind, string> = {
+  server: 'blue',
+  balancer: 'orange',
+  clients: 'slab',
+  function: 'orange',
+};
+const COLORS = [...new Set(Object.values(PALETTE))];
 
 /** Distance from the center of an entity up to its label. */
-const LABEL_RISE: Record<EntityKind, number> = { server: 24, balancer: 24, clients: 52 };
+const LABEL_RISE: Record<EntityKind, number> = {
+  server: 24,
+  balancer: 24,
+  clients: 52,
+  function: 24,
+};
 
 const ICONS: Partial<Record<EntityKind, React.ReactNode>> = {
   server: (
@@ -28,6 +39,8 @@ const ICONS: Partial<Record<EntityKind, React.ReactNode>> = {
       <path d="M5 -11l4 3-4 3M5 5l4 3-4 3" />
     </>
   ),
+  // Code that runs on demand.
+  function: <path d="M3 -12L-8 2H-1L-3 12L8 -3H1Z" />,
 };
 
 /** Gradients, filters, markers and the floor grid: they never change. */
@@ -46,7 +59,7 @@ const Backdrop = memo(function Backdrop({
   return (
     <>
       <defs>
-        {Object.values(PALETTE).flatMap((color) =>
+        {COLORS.flatMap((color) =>
           ['top', 'side'].map((face) => (
             <linearGradient
               key={`${color}-${face}`}
@@ -221,6 +234,46 @@ const People = memo(function People({ people }: Pick<DiagramDefinition, 'people'
   );
 });
 
+/** A request or a reply; the shape tells apart what the reply carries. */
+function Packet({ reply, mark, tone }: PacketFrame) {
+  if (tone === 'degraded') {
+    return <path className={styles.degraded} data-tone={tone} d="M0 -6.5L6.5 0L0 6.5L-6.5 0Z" />;
+  }
+  const className = tone ? styles.error : reply ? styles.reply : styles.request;
+  if (mark === undefined) return <circle className={className} data-tone={tone} r="4.3" />;
+
+  return (
+    <g className={styles.marked}>
+      <circle className={className} data-tone={tone} r="8" />
+      <text className={styles.mark}>{mark}</text>
+    </g>
+  );
+}
+
+/** State of the circuit breaker, with the share left of its wait while open. */
+function Circuit({
+  circuit: { status, x, y, wait },
+  names,
+}: {
+  circuit: CircuitFrame;
+  names: NonNullable<DiagramDefinition['calls']>['circuit'];
+}) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <g className={styles.circuit} data-circuit={status}>
+        <rect x="-52" y="-20" width="104" height="40" rx="9" />
+        <text className={styles.circuitName} y="-9">
+          {names.badge}
+        </text>
+        <text className={styles.circuitState} y="7">
+          {names[status]}
+        </text>
+        {wait > 0 && <path className={styles.circuitWait} d={`M-42 16h${84 * wait}`} />}
+      </g>
+    </g>
+  );
+}
+
 interface Props {
   definition: DiagramDefinition;
   frame: DiagramFrame;
@@ -248,12 +301,12 @@ export default function DiagramScene({ definition, frame }: Props) {
       >
         <Backdrop prefix={prefix} width={size.width} height={size.height} />
         {links.map((link, index) => {
-          const { opacity, broken } = frame.links[index]!;
+          const { opacity, broken, probing } = frame.links[index]!;
 
           return (
             <path
               key={link.id}
-              className={broken ? styles.broken : styles.link}
+              className={broken ? styles.broken : probing ? styles.probing : styles.link}
               d={geometry.get(link.id)!.d}
               opacity={opacity}
               markerEnd={`url(#${prefix}${broken ? 'arrow-broken' : 'arrow'})`}
@@ -269,6 +322,7 @@ export default function DiagramScene({ definition, frame }: Props) {
           />
         ))}
         <People people={people} />
+        {frame.circuit && <Circuit circuit={frame.circuit} names={definition.calls!.circuit} />}
         {frame.packets.map((packet) => (
           <g
             key={packet.id}
@@ -276,14 +330,7 @@ export default function DiagramScene({ definition, frame }: Props) {
             transform={`translate(${packet.x} ${packet.y})`}
             opacity={packet.hidden ? 0 : 1}
           >
-            {packet.mark === undefined ? (
-              <circle className={packet.reply ? styles.reply : styles.request} r="4.3" />
-            ) : (
-              <g className={styles.marked}>
-                <circle className={packet.reply ? styles.reply : styles.request} r="8" />
-                <text className={styles.mark}>{packet.mark}</text>
-              </g>
-            )}
+            <Packet {...packet} />
           </g>
         ))}
         {frame.bursts.map((burst) => (
@@ -294,6 +341,8 @@ export default function DiagramScene({ definition, frame }: Props) {
           >
             {burst.kind === 'ok' ? (
               <circle className={styles.ok} r="4.3" />
+            ) : burst.kind === 'degraded' ? (
+              <path className={styles.reduced} d="M0 -6L6 0L0 6L-6 0Z" />
             ) : (
               <>
                 <circle className={styles.fail} r="5" />

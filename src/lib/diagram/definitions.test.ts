@@ -91,7 +91,17 @@ describe.each(DIAGRAM_IDS)('diagram %s', (id) => {
       for (const link of step.stillFailures ?? []) expect(step.links).toContain(link);
 
       const metricIds = diagram.metrics.map((metric) => metric.id);
-      expect(Object.keys(step.metrics).sort()).toEqual([...metricIds].sort());
+      const written = diagram.metrics.flatMap((metric) => (metric.source ? [] : [metric.id]));
+      expect(Object.keys(step.metrics).sort()).toEqual(written.sort());
+      if (diagram.calls) {
+        // A caller waits as the step says, and has one target to call.
+        expect(['selected', ...algorithms]).toContain(step.retry);
+        expect(step.routing.targets).toHaveLength(1);
+        expect(step.routing.via.length).toBeGreaterThan(0);
+      } else {
+        expect([step.retry, step.breaker, step.fallback]).toEqual([undefined, undefined, undefined]);
+        expect(diagram.metrics.some((metric) => metric.source)).toBe(false);
+      }
       for (const [algorithm, readings] of Object.entries(step.metricsByAlgorithm ?? {})) {
         expect(algorithms).toContain(algorithm);
         for (const metric of Object.keys(readings)) expect(metricIds).toContain(metric);

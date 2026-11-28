@@ -1,3 +1,5 @@
+import { AWS_PATH, AWS_SECTION_NAME } from './aws';
+
 export interface NavTarget {
   href: string;
   /** Other path prefixes that belong to this destination. */
@@ -6,12 +8,15 @@ export interface NavTarget {
 
 export interface NavItem extends NavTarget {
   label: string;
+  /** Start of the label, all that narrow screens show of it. */
+  shortLabel?: string;
 }
 
 export const MAIN_NAV: readonly NavItem[] = [
   { label: 'Conceptos', href: '/', sections: ['/conceptos'] },
-  { label: 'Rutas por nivel', href: '/rutas', sections: ['/test'] },
+  { label: 'Rutas por nivel', shortLabel: 'Rutas', href: '/rutas', sections: ['/test'] },
   { label: 'Glosario', href: '/glosario', sections: [] },
+  { label: AWS_SECTION_NAME, shortLabel: 'AWS', href: AWS_PATH, sections: [] },
 ];
 
 export const SEARCH_NAV: NavItem = { label: 'Buscar', href: '/buscar', sections: [] };

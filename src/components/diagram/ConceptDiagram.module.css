@@ -261,7 +261,10 @@
 
 .request::before,
 .reply::before,
-.failure::before {
+.failure::before,
+.degraded::before,
+.waiting::before,
+.cooldown::before {
   width: 10px;
   height: 10px;
   border: 1.5px solid var(--color-diagram-ink);
@@ -277,6 +280,118 @@
 .failure::before {
   border-color: var(--color-diagram-fail-edge);
   background: var(--color-diagram-fail);
+}
+
+.legend .degraded::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 1px;
+  background: var(--color-diagram-degraded);
+  transform: rotate(45deg);
+}
+
+/* A packet with the number of its attempt. */
+.legend .waiting::before {
+  display: grid;
+  place-content: center;
+  width: 13px;
+  height: 13px;
+  color: var(--color-diagram-mark-ink);
+  font: 800 9px var(--font-mono);
+  content: '2';
+}
+
+.history {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--color-text-muted);
+  font: 400 11px var(--font-mono);
+}
+
+.history p {
+  margin: 0;
+  padding: 0 4px;
+}
+
+.history p:first-child {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.timeline {
+  display: flex;
+  gap: 2px;
+  height: 52px;
+  padding: 5px 7px;
+  border: 1px solid var(--color-border-key);
+  border-radius: 9px;
+  background: var(--color-chip);
+}
+
+.slice {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.first {
+  background: var(--color-diagram-packet);
+}
+
+/* Striped, so retries differ by more than their color. */
+.retried {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--color-diagram-fail) 0 3px,
+    var(--color-diagram-fail-edge) 3px 5px
+  );
+}
+
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+
+.keys span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+}
+
+.keys span::before {
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--color-diagram-ink);
+  content: '';
+}
+
+.keys .first::before {
+  background: var(--color-diagram-packet);
+}
+
+.keys .retried::before {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--color-diagram-fail) 0 3px,
+    var(--color-diagram-fail-edge) 3px 5px
+  );
+}
+
+/* The bar that empties under the state of an open circuit. */
+.legend .cooldown::before {
+  width: 14px;
+  height: 3px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--color-diagram-broken);
 }
 
 .legend .disclaimer {
@@ -365,8 +480,23 @@
     border-color 0.2s;
 }
 
-.algorithms button:hover {
+.algorithms button:hover:enabled {
   border-color: var(--color-ink);
+}
+
+.algorithms button:disabled {
+  border-style: dashed;
+  cursor: default;
+}
+
+.algorithms button:disabled[aria-pressed='false'] {
+  color: var(--color-text-muted);
+}
+
+.fixedNote {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
 }
 
 .algorithms button[aria-pressed='true'] {

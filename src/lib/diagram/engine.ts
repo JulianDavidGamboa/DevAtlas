@@ -3,6 +3,7 @@
 import { toFrame, type DiagramFrame } from './frame';
 import {
   advance,
+  fixedAlgorithm,
   isSettled,
   previewState,
   replayStep,
@@ -25,6 +26,8 @@ export type PlaybackStatus = 'playing' | 'paused' | 'still';
 export interface DiagramSnapshot {
   step: number;
   algorithm: string;
+  /** Whether the step uses that algorithm whatever the reader chooses. */
+  fixed: boolean;
   status: PlaybackStatus;
   frame: DiagramFrame;
 }
@@ -130,8 +133,10 @@ export class DiagramEngine {
   }
 
   play(): void {
-    // The still of an outage shows its end: play the step from the beginning.
-    if (this.#still && this.definition.steps[this.#state.step]!.outage) {
+    // The still of an outage or of a circuit breaker shows how it ends: play
+    // the step from the beginning.
+    const { outage, breaker } = this.definition.steps[this.#state.step]!;
+    if (this.#still && (outage || breaker)) {
       this.#state = replayStep(this.definition, this.#state);
       this.#still = false;
     }
@@ -160,13 +165,16 @@ export class DiagramEngine {
 
   getStep = (): number => this.#state.step;
 
-  getAlgorithm = (): string => this.#state.algorithm;
+  /** The one in effect: a step may fix its own, whatever the reader chose. */
+  getAlgorithm = (): string =>
+    fixedAlgorithm(this.definition, this.#state.step) ?? this.#state.algorithm;
 
   /** The same object until something changes. */
   getSnapshot = (): DiagramSnapshot => {
     this.#snapshot ??= {
       step: this.#state.step,
-      algorithm: this.#state.algorithm,
+      algorithm: this.getAlgorithm(),
+      fixed: fixedAlgorithm(this.definition, this.#state.step) !== undefined,
       status: this.#status(),
       frame: toFrame(this.definition, this.#state),
     };

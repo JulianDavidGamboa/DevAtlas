@@ -7,19 +7,22 @@ import type { ConceptData } from '../../lib/content-schema';
 
 interface Props {
   examples: NonNullable<ConceptData['examples']>;
+  /** What to know before reading them. */
+  intro?: string | undefined;
   /** Diagram of the page, when it has one. */
   diagramId?: string | undefined;
   /** Algorithm selected before the reader chooses. */
   algorithm?: string | undefined;
 }
 
-const { examples, diagramId, algorithm } = Astro.props;
+const { examples, intro, diagramId, algorithm } = Astro.props;
 // Without a diagram there is nothing to switch with, so every example shows.
 const initial = diagramId ? algorithm : undefined;
 ---
 
 <section class="examples" aria-labelledby="example-title" data-examples data-diagram={diagramId}>
   <h2 id="example-title">En la práctica</h2>
+  {intro && <p>{intro}</p>}
   {
     examples.map((example) => (
       <div
@@ -56,6 +59,13 @@ const initial = diagramId ? algorithm : undefined;
   h2 {
     margin: 0;
     font: 500 22px var(--font-display);
+  }
+
+  p {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 15px;
+    line-height: 1.55;
   }
 
   .examples :global(pre) {

@@ -10,8 +10,9 @@ interface Props {
 const { entries } = Astro.props;
 
 // The query string of a route link does nothing without scripting.
+// Every route has a level.
 const hrefOf = ({ kind, level, href }: SearchEntry) =>
-  kind === 'route' ? routeAnchorHref(level) : href;
+  kind === 'route' ? routeAnchorHref(level!) : href;
 ---
 
 <div class="static-search">
