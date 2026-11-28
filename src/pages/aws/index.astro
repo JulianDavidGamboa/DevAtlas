@@ -1,0 +1,68 @@
+---
+// The AWS Developer section: the exam by domain, and the published concepts.
+import AwsExplorer from '../../components/aws/AwsExplorer';
+import PageIntro from '../../components/PageIntro.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { AWS_SECTION_NAME } from '../../lib/aws';
+import { AWS_EXAM } from '../../lib/aws-exam';
+import { loadAwsCatalog } from '../../lib/load-catalog';
+
+const { domains, coverage, pages } = await loadAwsCatalog();
+const { code, guideUrl } = AWS_EXAM;
+---
+
+<BaseLayout
+  title={`${AWS_SECTION_NAME} — Dev Atlas`}
+  description={`Guía de estudio en español para el examen ${code} de AWS, ordenada por dominios, tareas y habilidades. Sitio no afiliado a AWS.`}
+  noindex={pages.length === 0}
+>
+  <Fragment slot="head">
+    <!-- Without scripts: no dead controls. -->
+    <noscript>
+      <style is:inline>
+        [data-requires-js] {
+          display: none !important;
+        }
+      </style>
+    </noscript>
+  </Fragment>
+
+  <PageIntro eyebrow={`Examen ${code}`} title={AWS_SECTION_NAME} maxWidth={1440}>
+    Guía de estudio para el examen {code}, ordenada por sus dominios. Es un complemento: no
+    sustituye la práctica en una cuenta de AWS.
+    <div class="notes" slot="action">
+      <p>Sitio no afiliado ni respaldado por AWS.</p>
+      <a href={guideUrl} target="_blank" rel="noopener noreferrer">
+        Guía oficial del examen (en inglés){' '}
+        <span class="visually-hidden">(se abre en una pestaña nueva)</span>
+      </a>
+    </div>
+  </PageIntro>
+  <AwsExplorer client:load domains={domains} coverage={coverage} />
+</BaseLayout>
+
+<style>
+  .notes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 20px;
+    color: var(--color-text-muted);
+    font-size: 14px;
+  }
+
+  p {
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    min-height: var(--target-size);
+    color: var(--color-ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>

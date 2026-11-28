@@ -5,7 +5,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import glossarySeed from '../../seed/glossary.json';
 import launcherSource from '../components/search/SearchLauncher.astro?raw';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { loadGlossary } from '../lib/load-catalog';
+import { loadAwsCatalog, loadGlossary } from '../lib/load-catalog';
 import * as launcherModule from '../lib/search-launcher';
 import SearchPage from '../pages/buscar.astro';
 import ConceptPage from '../pages/conceptos/[slug].astro';
@@ -213,7 +213,10 @@ describe('search index', () => {
 
     expect(response.headers.get('content-type')).toContain('application/json');
     const terms = await loadGlossary();
-    expect(await response.json()).toHaveLength(CONCEPT_IDS.length + terms.length + 5);
+    const aws = (await loadAwsCatalog()).concepts;
+    expect(await response.json()).toHaveLength(
+      CONCEPT_IDS.length + aws.length + terms.length + 5,
+    );
   });
 });
 

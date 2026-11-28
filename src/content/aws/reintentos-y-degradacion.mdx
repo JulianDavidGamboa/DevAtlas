@@ -1,0 +1,338 @@
+---
+title: "Reintentos y degradación"
+slug: reintentos-y-degradacion
+summary: "Cómo llamar a un servicio que falla sin empeorar la caída: reintentos, backoff (esperas cada vez más largas) con jitter, circuit breaker y respuesta reducida."
+lead: "Una llamada a otro servicio puede fallar. Importa lo que haces después: reintentar sin cuidado empeora una caída. Los tiempos del dibujo están alargados para que puedas seguirlos."
+thumbnail: loop
+skills: ["1.1.3"]
+services: ["AWS Lambda"]
+buildsOn: [idempotencia-y-reintentos, circuit-breaker]
+diagram: retry-and-degradation
+algorithms: [immediate, backoff, jitter]
+steps:
+  - title: "Todo funciona"
+    text: "Los usuarios llaman a una función Lambda: código tuyo que AWS ejecuta cuando llega una petición. Para responder, la función llama a otro servicio. Aquí las peticiones llegan en grupos de cinco."
+    watch: "Cada petición hace una sola llamada al servicio y vuelve con su respuesta."
+    delta: "estado inicial · 1 llamada por petición"
+  - title: "El servicio falla"
+    text: "El servicio empieza a fallar. La función reintenta al instante: repite la llamada sin esperar, hasta 3 intentos en total. El servicio recibe el triple de llamadas justo cuando peor está. Reintentar solo sirve con errores temporales: un corte de red, un 429 (demasiadas peticiones) o, en general, un 5xx (error del servidor). La mayoría de los 4xx (errores en la propia petición) volverían a fallar. Y solo es seguro repetir operaciones idempotentes: hacerlas dos veces deja el mismo resultado que hacerlas una."
+    watch: "Las ✕ en el servicio, el número de intento en los paquetes que vuelven a salir y el brillo rojo del servicio cuando se acumulan las llamadas."
+    delta: "reintentos inmediatos · 3 llamadas por petición · errores 100%"
+  - title: "Elegir cómo esperar"
+    text: "Backoff con jitter. Backoff es esperar antes de reintentar, cada vez más. Jitter es azar en esa espera: cada reintento aguarda entre cero y un máximo que se duplica en cada intento. Así se separan las peticiones que fallaron juntas. Mientras el servicio siga caído, el total no baja: siguen siendo 3 llamadas por petición."
+    watch: "Los paquetes esperan bajo la función y suelen salir escalonados. «Reintentos a la vez» (el mayor número de reintentos que llegan en medio segundo, en los últimos 8 s) suele quedar por debajo de 5: con azar es menos probable que lleguen todos juntos, aunque puede pasar."
+    delta: "con el servicio caído, 3 llamadas por petición con las tres estrategias · cambia cuándo llegan"
+    byAlgorithm:
+      immediate:
+        text: "Inmediato: sin espera. Cada fallo vuelve a salir al momento, así que el grupo que falló junto reintenta junto."
+        watch: "Ningún paquete espera en la función. «Reintentos a la vez» (el mayor número de reintentos que llegan en medio segundo, en los últimos 8 s) alcanza al grupo entero: 5."
+      backoff:
+        text: "Backoff exponencial. Backoff es esperar antes de reintentar; aquí la espera se duplica en cada intento. Pero el grupo que falló junto vuelve a llegar junto, solo que más tarde. Mientras el servicio siga caído, el total no baja: siguen siendo 3 llamadas por petición."
+        watch: "Los paquetes esperan bajo la función y salen en bloque. «Reintentos a la vez» (el mayor número de reintentos que llegan en medio segundo, en los últimos 8 s) también llega a 5."
+  - title: "El circuito se abre"
+    text: "Si el servicio sigue caído, repartir los reintentos no basta. Un circuit breaker (cortacircuitos) deja de llamar a un servicio que falla. En el diseño de este ejemplo, cuenta los fallos seguidos y con 5 se abre; la función responde entonces con una respuesta reducida, útil pero incompleta. Tras una espera deja pasar una sola llamada de prueba (estado semiabierto). Aquí falla, y vuelve a abrirse. Es un patrón que programas tú: no es una opción que actives en Lambda. El dibujo simplifica y muestra un circuito compartido. En Lambda, cada entorno de ejecución (el espacio aislado donde Lambda ejecuta tu función) guarda el suyo. Para compartirlo necesitas un almacén externo: la guía de AWS sobre este patrón usa una tabla de DynamoDB."
+    watch: "El estado pasa de Cerrado a Abierto y el enlace se corta: a los usuarios vuelven rombos, las respuestas reducidas. De vez en cuando sale una sola prueba (Semiabierto). Recuerda: en Lambda habría un circuito por entorno de ejecución, no uno solo."
+    delta: "+ circuit breaker · errores 0% · respuestas reducidas 100%"
+  - title: "El servicio se recupera"
+    text: "El servicio vuelve a funcionar, pero la función aún no lo sabe: el circuito sigue abierto. Tras la espera, este ejemplo deja pasar una llamada de prueba. Mientras está en camino, las demás peticiones reciben la respuesta reducida. La prueba sale bien y el circuito se cierra."
+    watch: "El estado pasa de Abierto a Semiabierto y a Cerrado. Después, todas las peticiones vuelven a llegar al servicio. Las métricas miran los últimos 8 s: tardan un poco en reflejar la recuperación."
+    delta: "circuito cerrado · errores 0% · respuestas reducidas 0%"
+examplesIntro: "Si llamas a un servicio de AWS con un AWS SDK (la librería oficial de AWS para tu lenguaje) o con la AWS CLI (la herramienta de AWS para la línea de comandos), no añadas otro bucle: ya reintentan solos. Desde el 10 de noviembre de 2026, las versiones nuevas de casi todos usan por defecto el modo standard, con hasta 3 intentos en total (4 en DynamoDB). Depende de tu versión: en Python llega con botocore 1.44.0; en JavaScript, con @smithy/core 3.40.0. Comprueba cuál usa tu función, porque las anteriores se comportan distinto (boto3 usaba el modo legacy). Un max_attempts que tú pongas manda sobre ese valor, también en DynamoDB: con 3, pierde su cuarto intento. Puedes ponerlo en ~/.aws/config, el archivo de configuración compartido."
+examples:
+  - algorithm: immediate
+    lang: python
+    code: |-
+      # No wait at all: avoid this.
+      delay = 0
+  - algorithm: backoff
+    lang: python
+    code: |-
+      # retry = 0 for the first retry.
+      # The wait doubles, up to a cap.
+      delay = min(CAP, BASE * 2 ** retry)
+  - algorithm: jitter
+    lang: python
+    code: |-
+      # "Full jitter": a random wait,
+      # from zero to the capped backoff.
+      limit = min(CAP, BASE * 2 ** retry)
+      delay = random.uniform(0, limit)
+  - lang: ini
+    code: |-
+      # ~/.aws/config
+      # Only for calls made WITH an AWS
+      # SDK or the AWS CLI, not for your
+      # own HTTP calls.
+      # Environment variables:
+      # AWS_RETRY_MODE, AWS_MAX_ATTEMPTS
+      [default]
+      retry_mode = standard
+      # The first call counts as one.
+      max_attempts = 3
+codeIntro: "Cada llamada tiene un timeout (tiempo máximo de espera). Las dos muestras leen recomendaciones: si el servicio no responde, una lista vacía es una respuesta reducida honesta. En una escritura habría que devolver un error. Los intentos y las esperas deben caber en el timeout de la función, que es de 3 segundos si no lo cambias. En el peor caso suman 2,7 segundos: queda poco margen. El estado del circuito vive en cada entorno de ejecución. Lambda puede reutilizar ese entorno, pero no lo garantiza, y, por defecto, las peticiones simultáneas usan entornos distintos."
+code:
+  node:
+    file: handler.mjs
+    note: "La clave de idempotencia permite al servicio reconocer una repetición; solo sirve si el servicio la respeta. Si la petición no trae la cabecera Idempotency-Key, la muestra usa el id de la invocación: sirve para los reintentos de esa invocación, pero si el cliente vuelve a enviar la petición, la clave cambia."
+    code: |-
+      // Node.js: retries with full jitter, a circuit breaker and a degraded reply.
+      // The call only reads recommendations, so an empty list is an honest
+      // fallback. For a write, return an error instead.
+      const SERVICE_URL = process.env.SERVICE_URL;
+      // Checked here: inside the try below it would look like a network failure.
+      if (!SERVICE_URL) throw new Error('SERVICE_URL is not set');
+      const MAX_ATTEMPTS = 3;
+      const BASE_MS = 100;
+      const CAP_MS = 1000;
+      const TIMEOUT_MS = 800;
+      const FAILURE_THRESHOLD = 5;
+      const OPEN_MS = 10_000;
+
+      // One circuit per execution environment, kept between invocations.
+      const circuit = { failures: 0, openUntil: 0 };
+
+      const isOpen = () =>
+        circuit.failures >= FAILURE_THRESHOLD && Date.now() < circuit.openUntil;
+
+      // After the wait, the next call is the probe: success closes, failure reopens.
+      function record(ok) {
+        circuit.failures = ok ? 0 : circuit.failures + 1;
+        if (circuit.failures >= FAILURE_THRESHOLD) circuit.openUntil = Date.now() + OPEN_MS;
+      }
+
+      // Returns null when the failure is worth retrying: network errors, timeouts,
+      // 429 and 5xx. Other errors would fail again.
+      async function callService(body, headers) {
+        try {
+          const response = await fetch(SERVICE_URL, {
+            method: 'POST',
+            headers,
+            body,
+            // One deadline for the whole call, reading the reply included.
+            signal: AbortSignal.timeout(TIMEOUT_MS),
+          });
+          if (!response.ok) console.warn(`Service replied ${response.status}`);
+          if (response.status === 429 || response.status >= 500) {
+            await response.body?.cancel(); // Frees the connection.
+            return null;
+          }
+          const text = await response.text().catch((error) => {
+            if (response.ok) throw error;
+            return ''; // The status matters more than a broken error body.
+          });
+          return { statusCode: response.status, body: text };
+        } catch (error) {
+          console.warn(`Call failed: ${error.name}`);
+          return null;
+        }
+      }
+
+      const degraded = () => ({
+        statusCode: 200,
+        body: JSON.stringify({ degraded: true, recommendations: [] }),
+      });
+
+      export const handler = async (event, context) => {
+        // Header names ignore case.
+        const received = Object.fromEntries(
+          Object.entries(event.headers ?? {}).map(([name, value]) => [name.toLowerCase(), value]),
+        );
+        // The same key on every attempt. The fallback only covers the retries of
+        // this invocation: a request sent again by the client gets a new id.
+        const headers = { 'Idempotency-Key': received['idempotency-key'] || context.awsRequestId };
+        if (received['content-type']) headers['Content-Type'] = received['content-type'];
+
+        for (let retry = 0; retry < MAX_ATTEMPTS && !isOpen(); retry += 1) {
+          const reply = await callService(event.body, headers);
+          record(reply !== null);
+          if (reply) return reply;
+          if (retry < MAX_ATTEMPTS - 1 && !isOpen()) {
+            const delay = Math.random() * Math.min(CAP_MS, BASE_MS * 2 ** retry);
+            await new Promise((resolve) => setTimeout(resolve, delay));
+          }
+        }
+        return degraded();
+      };
+  python:
+    file: handler.py
+    note: "La clave de idempotencia permite al servicio reconocer una repetición; solo sirve si el servicio la respeta. Si la petición no trae la cabecera Idempotency-Key, la muestra usa el id de la invocación: sirve para los reintentos de esa invocación, pero si el cliente vuelve a enviar la petición, la clave cambia. Al vencer el plazo, la muestra deja de esperar la llamada, pero no la cancela: si Lambda reutiliza el entorno, ese trabajo pendiente continúa. AWS recomienda terminarlo antes de salir de la función."
+    code: |-
+      # Python: retries with full jitter, a circuit breaker and a degraded reply.
+      # The call only reads recommendations, so an empty list is an honest
+      # fallback. For a write, return an error instead.
+      import json
+      import os
+      import queue
+      import random
+      import threading
+      import time
+      import urllib.error
+      import urllib.request
+
+      SERVICE_URL = os.environ.get("SERVICE_URL", "")
+      # Checked here, so a bad setting does not look like a network failure.
+      if not SERVICE_URL.startswith(("http://", "https://")):
+          raise RuntimeError("SERVICE_URL is not set to an HTTP address")
+      MAX_ATTEMPTS = 3
+      BASE_SECONDS = 0.1
+      CAP_SECONDS = 1.0
+      TIMEOUT_SECONDS = 0.8
+      FAILURE_THRESHOLD = 5
+      OPEN_SECONDS = 10
+
+      # One circuit per execution environment, kept between invocations.
+      circuit = {"failures": 0, "open_until": 0.0}
+
+
+      def is_open():
+          tripped = circuit["failures"] >= FAILURE_THRESHOLD
+          return tripped and time.monotonic() < circuit["open_until"]
+
+
+      # After the wait, the next call is the probe: success closes, failure reopens.
+      def record(ok):
+          circuit["failures"] = 0 if ok else circuit["failures"] + 1
+          if circuit["failures"] >= FAILURE_THRESHOLD:
+              circuit["open_until"] = time.monotonic() + OPEN_SECONDS
+
+
+      def read_text(reply):
+          return reply.read().decode("utf-8", errors="replace")
+
+
+      def send(body, headers):
+          """One call. Returns None when the failure is worth retrying."""
+          request = urllib.request.Request(SERVICE_URL, data=body, method="POST", headers=headers)
+          try:
+              with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+                  return {"statusCode": response.status, "body": read_text(response)}
+          except urllib.error.HTTPError as error:
+              print(f"Service replied {error.code}")
+              if error.code == 429 or error.code >= 500:
+                  error.close()
+                  return None
+              try:
+                  text = read_text(error)
+              except Exception:
+                  text = ""  # The status matters more than a broken error body.
+              return {"statusCode": error.code, "body": text}
+          except Exception as error:  # Network error, timeout or broken reply.
+              print(f"Call failed: {type(error).__name__}")
+              return None
+
+
+      def call_service(body, headers):
+          """send() with one deadline for the whole call."""
+          # The timeout of urlopen applies to each blocking operation, so a slow
+          # reply could take far longer. A thread is waited for only that long.
+          outcome = queue.Queue()
+          threading.Thread(target=lambda: outcome.put(send(body, headers)), daemon=True).start()
+          try:
+              return outcome.get(timeout=TIMEOUT_SECONDS)
+          except queue.Empty:
+              # The abandoned call is not cancelled. It may still reach the service
+              # (the key covers that), and Lambda resumes it if it reuses the
+              # environment. AWS advises finishing such work before returning.
+              print("Call failed: deadline exceeded")
+              return None
+
+
+      def degraded():
+          body = {"degraded": True, "recommendations": []}
+          return {"statusCode": 200, "body": json.dumps(body)}
+
+
+      def handler(event, context):
+          # Header names ignore case.
+          received = {name.lower(): value for name, value in (event.get("headers") or {}).items()}
+          # The same key on every attempt. The fallback only covers the retries of
+          # this invocation: a request sent again by the client gets a new id.
+          headers = {"Idempotency-Key": received.get("idempotency-key") or context.aws_request_id}
+          if received.get("content-type"):
+              headers["Content-Type"] = received["content-type"]
+          body = (event.get("body") or "").encode()
+
+          for retry in range(MAX_ATTEMPTS):
+              if is_open():
+                  break
+              reply = call_service(body, headers)
+              record(reply is not None)
+              if reply:
+                  return reply
+              if retry < MAX_ATTEMPTS - 1 and not is_open():
+                  time.sleep(random.uniform(0, min(CAP_SECONDS, BASE_SECONDS * 2**retry)))
+          return degraded()
+quiz:
+  - q: "El servicio responde 400 porque a la petición le falta un dato obligatorio. ¿Qué debe hacer tu función?"
+    options:
+      - "Devolver el error sin reintentar: la misma petición volvería a fallar."
+      - "Reintentar hasta 3 veces con backoff y jitter."
+      - "Reintentar al instante, antes de que pase más tiempo."
+    answer: 0
+    explain: "Se reintentan los errores temporales, como un 429 o un 503. Un 400 por datos incorrectos no se arregla repitiendo."
+  - q: "¿Qué añade el jitter al backoff exponencial?"
+    options:
+      - "Alarga cada espera por encima del máximo del backoff."
+      - "Reparte en el tiempo los reintentos de quienes fallaron juntos."
+      - "Garantiza que el siguiente intento salga bien."
+    answer: 1
+    explain: "El azar separa las llegadas. Mientras el servicio sigue caído, cada petición agota igualmente sus intentos: para llamar menos hace falta un límite o un circuit breaker. Si el servicio solo está saturado, separar las llamadas también puede ahorrar intentos."
+  - q: "El circuito está abierto y llega una petición. ¿Qué hace la función de este ejemplo?"
+    options:
+      - "Llama al servicio después de esperar más tiempo."
+      - "No llama al servicio y devuelve la respuesta reducida."
+      - "Guarda la petición hasta que el servicio vuelva."
+    answer: 1
+    explain: "Abierto significa sin llamadas. La función responde con lo que puede ofrecer sin ese servicio."
+  - q: "Una librería ya hace hasta 3 intentos y tu código la envuelve en otro bucle de 3 intentos. En el peor caso, ¿cuántas llamadas salen por petición?"
+    options:
+      - "3"
+      - "6"
+      - "9"
+    answer: 2
+    explain: "Los intentos se multiplican: 3 × 3 = 9. Reintenta en una sola capa."
+quizResult:
+  perfect: "Tienes claro cómo reintentar sin empeorar una caída."
+  good: "Buena base. Repasa en el diagrama qué cambia cada estrategia y cada estado del circuito."
+  retry: "Vuelve a recorrer los pasos y fíjate en las llamadas que llegan al servicio."
+sources:
+  - title: "Content Domain 1: Development with AWS Services (DVA-C03)"
+    url: "https://docs.aws.amazon.com/aws-certification/latest/developer-associate-03/developer-associate-03-domain1.html"
+    checked: "2026-11-28"
+  - title: "REL05-BP01 Implement graceful degradation to transform applicable hard dependencies into soft dependencies"
+    url: "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel05-bp01.html"
+    checked: "2026-11-28"
+  - title: "REL05-BP03 Control and limit retry calls"
+    url: "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel05-bp03.html"
+    checked: "2026-11-28"
+  - title: "REL05-BP05 Set client timeouts"
+    url: "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel05-bp05.html"
+    checked: "2026-11-28"
+  - title: "Exponential Backoff and Jitter (AWS Architecture Blog)"
+    url: "https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/"
+    checked: "2026-11-28"
+  - title: "Circuit breaker pattern (AWS Prescriptive Guidance)"
+    url: "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/circuit-breaker.html"
+    checked: "2026-11-28"
+  - title: "Retry with backoff pattern (AWS Prescriptive Guidance)"
+    url: "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/retry-backoff.html"
+    checked: "2026-11-28"
+  - title: "Retry behavior (AWS SDKs and Tools)"
+    url: "https://docs.aws.amazon.com/sdkref/latest/guide/feature-retry-behavior.html"
+    checked: "2026-11-28"
+  - title: "Announcing updated retry behavior for AWS SDKs and Tools (AWS Developer Tools Blog)"
+    url: "https://aws.amazon.com/blogs/developer/announcing-updated-retry-behavior-for-aws-sdks-and-tools/"
+    checked: "2026-11-28"
+  - title: "Updated default retry behavior for AWS SDKs and tools (AWS Developer Tools Blog)"
+    url: "https://aws.amazon.com/blogs/developer/updated-default-retry-behavior-for-aws-sdks-and-tools/"
+    checked: "2026-11-28"
+  - title: "Understanding the Lambda execution environment lifecycle"
+    url: "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html"
+    checked: "2026-11-28"
+  - title: "Understanding Lambda Event Function scaling"
+    url: "https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html"
+    checked: "2026-11-28"
+  - title: "Configure Lambda Event Function timeout"
+    url: "https://docs.aws.amazon.com/lambda/latest/dg/configuration-timeout.html"
+    checked: "2026-11-28"
+---

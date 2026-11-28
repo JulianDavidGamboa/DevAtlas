@@ -2,7 +2,7 @@
 // interprets it, so a new diagram needs a definition and no new simulation code.
 import type { Point } from '../isometric';
 
-export type EntityKind = 'server' | 'balancer' | 'clients';
+export type EntityKind = 'server' | 'balancer' | 'clients' | 'function';
 
 export type HealthLevel = 'good' | 'warn' | 'bad' | 'none';
 
@@ -55,6 +55,67 @@ export interface MetricReading {
 
 export type MetricReadings = Readonly<Record<string, MetricReading>>;
 
+export type RetryWait = 'none' | 'exponential' | 'full-jitter';
+
+export type CircuitStatus = 'closed' | 'open' | 'half-open';
+
+export interface CallLimits {
+  /** Longest wait before the first retry; it doubles on each one, up to the cap. */
+  baseSeconds: number;
+  capSeconds: number;
+}
+
+/**
+ * How the entity at the end of the shared links calls its target: failed calls
+ * travel back, may be retried and are counted.
+ */
+export interface CallsDefinition extends CallLimits {
+  /** Calls per request, the first one included. */
+  maxAttempts: number;
+  /** Retries that reach the target within these seconds count as together. */
+  togetherSeconds: number;
+  /** The target shows as overloaded past this many calls in the window. */
+  capacity: { calls: number; seconds: number };
+  /** Reading shown until a request has finished within the window. */
+  pending: string;
+  /**
+   * Timeline of the calls that reach the target; `scale` fills a bar. Its
+   * seconds are also the window of the computed readings.
+   */
+  history: { label: string; seconds: number; bucketSeconds: number; scale: number };
+  /** Names of the circuit breaker; `none` where a step has no breaker. */
+  circuit: Record<CircuitStatus | 'badge' | 'none', string>;
+}
+
+export interface BreakerDefinition {
+  /** Consecutive failed calls that open it. */
+  failureThreshold: number;
+  /** Seconds it stays open before letting a probe through. */
+  openSeconds: number;
+  startsOpen?: boolean;
+}
+
+/** A reading computed from the calls of the last seconds. */
+export type MetricSource = 'circuit' | 'attempts' | 'together' | 'errors' | 'degraded';
+
+export interface MetricDefinition {
+  id: string;
+  label: string;
+  /** Computed readings; without it each step writes its own. */
+  source?: MetricSource;
+  /** Computed values from which the reading warns, and from which it is bad. */
+  warnAt?: number;
+  badAt?: number;
+}
+
+export type LegendMark =
+  | 'request'
+  | 'reply'
+  | 'failure'
+  | 'degraded'
+  | 'waiting'
+  | 'cooldown';
+
 export interface OutageDefinition {
   entity: string;
   /**
@@ -79,6 +140,14 @@ export interface StepDefinition {
   /** Whether the open connections of each server are on show. */
   showsLoad?: boolean;
   outage?: OutageDefinition;
+  /** Retry strategy of the failed calls: the reader's choice, or a fixed one. */
+  retry?: string;
+  breaker?: BreakerDefinition;
+  /** Never paints the targets past their capacity, as where only timing differs. */
+  hidesOverload?: boolean;
+  /** A request that cannot be served gets a reduced reply instead of an error. */
+  fallback?: boolean;
+  /** Written readings, for the metrics that are not computed. */
   metrics: MetricReadings;
   metricsByAlgorithm?: Readonly<Record<string, MetricReadings>>;
   /** Seconds of traffic captured by the still frame. */
@@ -93,7 +162,9 @@ export type Strategy =
   /** The target with the fewest open connections, the first listed on a tie. */
   | { kind: 'least-connections' }
   /** Hash of the client address modulo the targets in service. */
-  | { kind: 'hash' };
+  | { kind: 'hash' }
+  /** Not a choice of target: how long to wait before retrying a failed call. */
+  | { kind: 'retry'; wait: RetryWait };
 
 export interface ClientDefinition {
   /** Single letter that identifies it in the drawing. */
@@ -134,6 +205,8 @@ export interface TrafficDefinition {
   failureRate: number;
   /** Makes the random choices repeatable. */
   seed: number;
+  /** Requests sent in groups, so many arrive together; `rate` stays the average. */
+  wave?: { size: number; spacing: number };
 }
 
 export interface DiagramDefinition {
@@ -150,8 +223,13 @@ export interface DiagramDefinition {
   /** Who sends the requests, when their identity matters. */
   clients?: ClientsDefinition;
   load?: LoadDefinition;
+  calls?: CallsDefinition;
   algorithms: readonly AlgorithmDefinition[];
   defaultAlgorithm: string;
-  metrics: readonly { id: string; label: string }[];
+  /** Heading of the selector. "Algoritmo de reparto" without it. */
+  choiceLabel?: string;
+  /** Meaning of the packet marks, when more than the usual three. */
+  legend?: readonly { mark: LegendMark; label: string }[];
+  metrics: readonly MetricDefinition[];
   steps: readonly StepDefinition[];
 }

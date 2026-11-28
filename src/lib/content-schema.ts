@@ -77,6 +77,56 @@ export const conceptSchema = z.strictObject({
     .optional(),
 });
 
+// Only quoted text: an unquoted date arrives already converted (a Date, or a
+// longer text from an MDX import), and an impossible one rolls over silently.
+const date = z.iso
+  .date({ error: 'Write a real date in quotes, such as "2026-12-01"' })
+  .transform((value) => new Date(value));
+
+const isOfficialAwsUrl = (value: string) => {
+  // Without both slashes a browser reads the address as one of this site.
+  const url = value.startsWith('https://') ? URL.parse(value) : null;
+  if (!url || url.username || url.password) return false;
+
+  return /(^|\.)aws\.amazon\.com$/.test(url.hostname);
+};
+
+/** Where a technical claim of an AWS concept comes from. */
+const awsSource = z.strictObject({
+  title: text,
+  url: z
+    .string()
+    .refine(isOfficialAwsUrl, 'Use an https:// page under aws.amazon.com, without credentials'),
+  /** Day the page was consulted. */
+  checked: date,
+});
+
+/**
+ * A concept of the AWS Developer section. It has neither area nor seniority
+ * level (so no senior expectations either): its exam skills place it, and the
+ * first one decides its domain and task.
+ */
+export const awsConceptSchema = conceptSchema.omit({ area: true, level: true, senior: true }).extend({
+  /** Numbers of the exam skills it covers, the primary one first. */
+  skills: z.array(text).min(1),
+  services: z.array(text).min(1),
+  /** Slugs of the generic concepts it extends. */
+  buildsOn: z.array(slug).optional(),
+  /** What to know before reading the configuration examples. */
+  examplesIntro: text.optional(),
+  sources: z.array(awsSource).min(1),
+  /** Node.js and Python are required; the other languages are optional. */
+  code: z
+    .strictObject({
+      java: snippet.optional(),
+      node: snippet,
+      python: snippet,
+      go: snippet.optional(),
+      php: snippet.optional(),
+    })
+    .optional(),
+});
+
 export const areaSchema = z.object({
   name: text,
   iconPath: text,
@@ -139,6 +189,7 @@ export const testQuestionSchema = z
   });
 
 export type ConceptData = z.infer<typeof conceptSchema>;
+export type AwsConceptData = z.infer<typeof awsConceptSchema>;
 export type AreaData = z.infer<typeof areaSchema>;
 export type GlossaryData = z.infer<typeof glossarySchema>;
 export type RouteData = z.infer<typeof routeSchema>;

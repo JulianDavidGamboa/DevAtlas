@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   INDEXABLE_SECTIONS,
   buildRobots,
+  awsStructuredData,
   buildSitemap,
   canonicalPath,
   conceptStructuredData,
@@ -98,6 +99,39 @@ describe('conceptStructuredData', () => {
       educationalLevel: 'Senior',
       about: 'Arquitectura',
       isAccessibleForFree: true,
+    });
+  });
+});
+
+describe('awsStructuredData', () => {
+  const [breadcrumbs, resource] = awsStructuredData(SITE, {
+    title: 'Concepto',
+    slug: 'concepto',
+    description: 'Texto.',
+    domain: { id: 2, name: 'Seguridad' },
+  });
+
+  it('leads from the section through the domain to the concept', () => {
+    expect(breadcrumbs).toHaveProperty(
+      'itemListElement',
+      [
+        ['AWS Developer', `${SITE}/aws/`],
+        ['Seguridad', `${SITE}/aws/#dominio-2`],
+        ['Concepto', `${SITE}/aws/concepto/`],
+      ].map(([name, item], index) => ({ '@type': 'ListItem', position: index + 1, name, item })),
+    );
+  });
+
+  it('claims no level for the lesson', () => {
+    expect(resource).not.toHaveProperty('educationalLevel');
+  });
+
+  it('describes the lesson by its domain', () => {
+    expect(resource).toMatchObject({
+      '@type': 'LearningResource',
+      name: 'Concepto',
+      url: `${SITE}/aws/concepto/`,
+      about: 'Seguridad',
     });
   });
 });

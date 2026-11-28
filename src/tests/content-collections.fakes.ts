@@ -6,6 +6,7 @@ import levelTest from '../content/level-test.json';
 import routes from '../content/routes.json';
 import {
   areaSchema,
+  awsConceptSchema,
   conceptSchema,
   glossarySchema,
   routeSchema,
@@ -17,9 +18,15 @@ const modules = import.meta.glob<{ frontmatter: Record<string, unknown> }>(
   { eager: true },
 );
 
-export const CONCEPT_IDS = Object.keys(modules).map((path) =>
-  path.replace('../content/concepts/', '').replace(/\.mdx$/, ''),
+const awsModules = import.meta.glob<{ frontmatter: Record<string, unknown> }>(
+  '../content/aws/**/*.mdx',
+  { eager: true },
 );
+
+const toId = (path: string) =>
+  path.replace(/^\.\.\/content\/(concepts|aws)\//, '').replace(/\.mdx$/, '');
+
+export const CONCEPT_IDS = Object.keys(modules).map(toId);
 
 const collections = {
   areas: () => areas.map(({ id, ...data }) => ({ id, data: areaSchema.parse(data) })),
@@ -32,6 +39,11 @@ const collections = {
     Object.values(modules).map((module, index) => ({
       id: CONCEPT_IDS[index]!,
       data: conceptSchema.parse(module.frontmatter),
+    })),
+  aws: () =>
+    Object.entries(awsModules).map(([path, module]) => ({
+      id: toId(path),
+      data: awsConceptSchema.parse(module.frontmatter),
     })),
 };
 

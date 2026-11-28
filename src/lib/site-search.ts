@@ -1,6 +1,8 @@
 // Search across the whole site: concepts, glossary terms and routes. With about
 // a hundred short entries, accent-insensitive word matching is enough; it needs
 // no dependency and behaves like the other searches of the site.
+import { AWS_SECTION_NAME, awsConceptHref } from './aws';
+import type { AwsConceptData } from './content-schema';
 import type { Area, ConceptSummary } from './filters';
 import type { Term } from './glossary';
 import { termAnchor } from './glossary';
@@ -15,7 +17,8 @@ export interface SearchEntry {
   kind: SearchKind;
   title: string;
   description: string;
-  level: LevelId;
+  /** AWS concepts have none. */
+  level?: LevelId;
   /** Extra words the entry can be found by. */
   area: string;
   href: string;
@@ -37,9 +40,17 @@ interface Input {
   areas: readonly Area[];
   terms: readonly Term[];
   routes: readonly Route[];
+  /** Published concepts of the AWS section, listed among the concepts. */
+  aws?: readonly Pick<AwsConceptData, 'slug' | 'title' | 'summary' | 'services'>[];
 }
 
-export function buildSearchIndex({ concepts, areas, terms, routes }: Input): SearchEntry[] {
+export function buildSearchIndex({
+  concepts,
+  areas,
+  terms,
+  routes,
+  aws = [],
+}: Input): SearchEntry[] {
   const areaNames = new Map(areas.map((area) => [area.id, area.name]));
 
   return [
@@ -50,6 +61,13 @@ export function buildSearchIndex({ concepts, areas, terms, routes }: Input): Sea
       level,
       area: areaNames.get(area) ?? area,
       href: `/conceptos/${slug}`,
+    })),
+    ...aws.map(({ slug, title, summary, services }): SearchEntry => ({
+      kind: 'concept',
+      title,
+      description: summary,
+      area: [AWS_SECTION_NAME, ...services].join(' '),
+      href: awsConceptHref(slug),
     })),
     ...terms.map(({ id, term, definition, level, areaName }): SearchEntry => ({
       kind: 'term',

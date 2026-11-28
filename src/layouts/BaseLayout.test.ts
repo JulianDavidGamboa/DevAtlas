@@ -103,8 +103,34 @@ describe('BaseLayout: header navigation', () => {
     ['/glosario', [['/glosario', 'page']]],
     ['/conceptos/cache', [['/', 'true']]],
     ['/buscar', [['/buscar', 'page']]],
+    ['/aws', [['/aws', 'page']]],
+    ['/aws/un-concepto', [['/aws', 'true']]],
   ])('marks the current destination on %s', async (path, expected) => {
     expect(await currentLinks(path)).toEqual(expected);
+  });
+});
+
+describe('BaseLayout: short navigation labels', () => {
+  it('keeps the full name of every destination in the header', async () => {
+    const { document } = await renderPage();
+    const links = [...document.querySelectorAll('header nav a')];
+
+    expect(links.map((link) => link.textContent?.trim())).toEqual([
+      'Conceptos',
+      'Rutas por nivel',
+      'Glosario',
+      'AWS Developer',
+    ]);
+    // No label may replace or hide the name.
+    expect(links.filter((link) => link.hasAttribute('aria-label'))).toEqual([]);
+    expect(document.querySelector('header nav [aria-hidden]')).toBeNull();
+  });
+
+  it('marks the part of a name that narrow screens hide', async () => {
+    const { document } = await renderPage();
+    const hidden = [...document.querySelectorAll('header nav .label-rest')];
+
+    expect(hidden.map((node) => node.textContent)).toEqual([' por nivel', ' Developer']);
   });
 });
 

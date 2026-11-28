@@ -1,0 +1,76 @@
+---
+// One page per published AWS concept.
+import type { GetStaticPaths } from 'astro';
+import ConceptArticle from '../../components/concept/ConceptArticle.astro';
+import ConceptSources from '../../components/concept/ConceptSources.astro';
+import { AWS_PATH, AWS_SECTION_NAME, domainHref } from '../../lib/aws';
+import { loadAwsCatalog } from '../../lib/load-catalog';
+import { awsStructuredData } from '../../lib/seo';
+
+export const getStaticPaths = (async () => {
+  const { pages } = await loadAwsCatalog();
+
+  return pages.map((page) => ({ params: { slug: page.concept.slug }, props: page }));
+}) satisfies GetStaticPaths;
+
+const { concept, domain, path, buildsOn } = Astro.props;
+const domainName = `Dominio ${domain.id}`;
+const structuredData = awsStructuredData(Astro.site ?? import.meta.env.SITE, {
+  title: concept.title,
+  slug: concept.slug,
+  description: concept.lead ?? concept.summary,
+  domain,
+});
+---
+
+<ConceptArticle
+  concept={concept}
+  trail={[
+    { label: AWS_SECTION_NAME, href: AWS_PATH },
+    { label: domain.name, href: domainHref(domain.id) },
+  ]}
+  placement={domainName}
+  back={{ href: domainHref(domain.id), label: `Ver el ${domainName}` }}
+  quizNext={{ href: domainHref(domain.id), label: `Volver al ${domainName}` }}
+  path={path}
+  pathBase={AWS_PATH}
+  structuredData={structuredData}
+>
+  {
+    buildsOn.length > 0 && (
+      <p slot="intro" class="builds-on" data-builds-on>
+        <span>Base:</span>
+        {buildsOn.map(({ slug, title }) => (
+          <Fragment>
+            {' '}
+            <a href={`/conceptos/${slug}`}>{title}</a>
+          </Fragment>
+        ))}
+      </p>
+    )
+  }
+  <ConceptSources slot="after" sources={concept.sources} />
+</ConceptArticle>
+
+<style>
+  .builds-on {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 12px;
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 15px;
+  }
+
+  .builds-on a {
+    display: flex;
+    align-items: center;
+    min-width: var(--target-size);
+    min-height: var(--target-size);
+    color: var(--color-ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>

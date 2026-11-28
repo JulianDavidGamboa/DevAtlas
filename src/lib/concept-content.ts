@@ -1,7 +1,10 @@
 import type { ConceptData } from './content-schema';
 
 type Content = Pick<ConceptData, 'slug'> &
-  Partial<Pick<ConceptData, 'diagram' | 'steps' | 'examples' | 'senior' | 'quiz' | 'code' | 'path'>>;
+  Partial<Pick<ConceptData, 'diagram' | 'steps' | 'examples' | 'senior' | 'quiz' | 'path'>> & {
+    /** Any sample counts, whatever the languages the section requires. */
+    code?: object | undefined;
+  };
 
 /**
  * Whether a concept page has anything to teach yet. Without content the page says

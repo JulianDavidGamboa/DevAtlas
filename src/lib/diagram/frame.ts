@@ -13,7 +13,7 @@ import {
   type Packet,
   type SimulationState,
 } from './simulation';
-import type { DiagramDefinition, HealthLevel } from './types';
+import type { CircuitStatus, DiagramDefinition, HealthLevel } from './types';
 
 export interface EntityFrame {
   id: string;
@@ -31,6 +31,8 @@ export interface LinkFrame {
   id: string;
   opacity: number;
   broken: boolean;
+  /** Only the probe of a half-open circuit may cross it. */
+  probing?: boolean;
 }
 
 export interface PacketFrame {
@@ -39,8 +41,13 @@ export interface PacketFrame {
   y: number;
   reply: boolean;
   hidden: boolean;
-  /** Letter of its client, while the hash decides and it is where the hash says. */
+  /**
+   * Letter of its client, while the hash decides and it is where the hash says,
+   * or the number of the call a retried request is on.
+   */
   mark?: string | undefined;
+  /** What a reply carries when it is not a normal one. */
+  tone?: 'error' | 'degraded' | undefined;
 }
 
 export interface BurstFrame {
@@ -89,6 +96,27 @@ export interface LoadFrame {
   rows: LoadRow[];
 }
 
+/** The circuit breaker, drawn beside the link it guards. */
+export interface CircuitFrame {
+  status: CircuitStatus;
+  label: string;
+  x: number;
+  y: number;
+  /** Share left of the wait of an open circuit, from 1 to 0. */
+  wait: number;
+}
+
+/** Calls that reached the target in each slice of the last seconds. */
+export interface HistoryFrame {
+  label: string;
+  seconds: number;
+  /** Calls that fill the height of a bar. */
+  scale: number;
+  bars: { first: number; retries: number }[];
+  calls: number;
+  retries: number;
+}
+
 export interface DiagramFrame {
   entities: EntityFrame[];
   links: LinkFrame[];
@@ -97,6 +125,10 @@ export interface DiagramFrame {
   chips: ChipFrame[];
   /** Only in diagrams that count connections. */
   loads: LoadFrame | undefined;
+  /** Only in steps with a circuit breaker. */
+  circuit?: CircuitFrame | undefined;
+  /** Only in diagrams with calls. */
+  history?: HistoryFrame | undefined;
 }
 
 const DROP_HEIGHT = 18;
@@ -106,6 +138,10 @@ const WAITING_SLOTS = [
   [0, 33],
   [21, 22],
 ] as const;
+/** Waiting requests sit in rows below the caller: places per row and spacing. */
+const QUEUE = { columns: 5, places: 10, gap: 21, top: 64 };
+/** From the middle of a link to the badge of its circuit, clear of the caller. */
+const BADGE = { right: 32, rise: 48 };
 const PULSE_SECONDS = 1.3;
 const VALUE_FADE_SECONDS = 0.42;
 
@@ -124,6 +160,9 @@ function packetFrame(diagram: DiagramDefinition, packet: Packet): PacketFrame {
     y: tenth(start[1] + (end[1] - start[1]) * share),
     reply: packet.returning,
     hidden: packet.hidden,
+    ...(packet.result && { tone: packet.result }),
+    // Retries on their way carry the number of the call.
+    ...(!packet.returning && (packet.attempt ?? 0) > 1 && { mark: String(packet.attempt) }),
   };
 }
 
@@ -165,10 +204,27 @@ function packetFrames(diagram: DiagramDefinition, state: SimulationState): Packe
   const hashing = isHashing(diagram, state);
   /** Requests already placed at each server. */
   const waiting = new Map<string, number>();
+  let queued = 0;
 
   return state.packets.map((packet) => {
-    const mark = hashing ? letterOf(diagram, state, packet) : undefined;
-    const frame = { ...packetFrame(diagram, packet), mark };
+    const base = packetFrame(diagram, packet);
+    const frame = hashing ? { ...base, mark: letterOf(diagram, state, packet) } : base;
+    if (packet.waiting !== undefined) {
+      const place = queued;
+      queued += 1;
+      const caller = diagram.links.find(({ id }) => id === packet.route.at(-1))!.to;
+      const [x, y] = diagram.entities.find(({ id }) => id === caller)!.position;
+      const column = place % QUEUE.columns;
+      const row = Math.floor(place / QUEUE.columns);
+
+      return {
+        ...frame,
+        x: tenth(x + (column - (QUEUE.columns - 1) / 2) * QUEUE.gap),
+        y: y + QUEUE.top + row * QUEUE.gap,
+        hidden: place >= QUEUE.places,
+        mark: String(packet.attempt! + 1),
+      };
+    }
     if (packet.processing === undefined) return frame;
 
     const place = waiting.get(packet.server!) ?? 0;
@@ -216,10 +272,11 @@ function loadFrame(diagram: DiagramDefinition, state: SimulationState): LoadFram
 
 function burstFrame({ id, kind, x, y, age }: Burst): BurstFrame {
   const progress = Math.min(1, age / BURST_SECONDS[kind]);
+  // A reduced reply behaves as a success: it did reach the client.
   let scale: number;
   let opacity: number;
 
-  if (kind === 'ok') {
+  if (kind !== 'fail') {
     scale = 0.8 + 1.2 * progress;
     opacity = 0.9 * (1 - progress);
   } else {
@@ -278,6 +335,55 @@ function chipFrame(
   };
 }
 
+function circuitFrame(
+  diagram: DiagramDefinition,
+  { step, circuit, elapsed }: SimulationState,
+): CircuitFrame | undefined {
+  const { breaker, routing } = diagram.steps[step]!;
+  if (!circuit || !breaker) return undefined;
+
+  const { status, openedAt } = circuit;
+  const { from, to } = getLinkGeometry(diagram).get(routing.targets[0]!.link)!;
+  const names = diagram.calls!.circuit;
+
+  return {
+    status,
+    label: `${names.badge}: ${names[status]}`,
+    x: tenth((from[0] + to[0]) / 2 + BADGE.right),
+    y: tenth((from[1] + to[1]) / 2 - BADGE.rise),
+    wait:
+      status === 'open'
+        ? hundredth(Math.max(0, 1 - (elapsed - openedAt) / breaker.openSeconds))
+        : 0,
+  };
+}
+
+function historyFrame(
+  diagram: DiagramDefinition,
+  { arrivals, elapsed }: SimulationState,
+): HistoryFrame | undefined {
+  if (!diagram.calls) return undefined;
+
+  const { label, seconds, bucketSeconds, scale } = diagram.calls.history;
+  const bars = Array.from({ length: Math.round(seconds / bucketSeconds) }, () => ({
+    first: 0,
+    retries: 0,
+  }));
+  // Slices are fixed in time, so the bars move along instead of flickering.
+  const slice = (at: number) => Math.floor(at / bucketSeconds);
+  let calls = 0;
+  let retries = 0;
+  for (const call of arrivals) {
+    const bar = bars[bars.length - 1 - (slice(elapsed) - slice(call.at))];
+    if (!bar) continue;
+    calls += 1;
+    if (call.retry) retries += 1;
+    bar[call.retry ? 'retries' : 'first'] += 1;
+  }
+
+  return { label, seconds, scale, bars, calls, retries };
+}
+
 export function toFrame(diagram: DiagramDefinition, state: SimulationState): DiagramFrame {
   const { levels, time } = state;
   const outageEntity = diagram.steps[state.step]!.outage?.entity;
@@ -290,6 +396,10 @@ export function toFrame(diagram: DiagramDefinition, state: SimulationState): Dia
         ).map((target) => target.link)
       : [],
   );
+
+  const circuit = circuitFrame(diagram, state);
+  const guarded = circuit && diagram.steps[state.step]!.routing.targets[0]!.link;
+  if (guarded && circuit.status === 'open') brokenLinks.add(guarded);
 
   return {
     entities: diagram.entities.map(({ id }) => ({
@@ -304,10 +414,13 @@ export function toFrame(diagram: DiagramDefinition, state: SimulationState): Dia
       id,
       opacity: hundredth(levels.links[id]!),
       broken: brokenLinks.has(id),
+      ...(diagram.calls && { probing: id === guarded && circuit!.status === 'half-open' }),
     })),
     packets: packetFrames(diagram, state),
     bursts: state.bursts.map(burstFrame),
     chips: diagram.metrics.map((metric) => chipFrame(metric, state.metrics[metric.id]!, time)),
     loads: loadFrame(diagram, state),
+    ...(circuit && { circuit }),
+    ...(diagram.calls && { history: historyFrame(diagram, state) }),
   };
 }

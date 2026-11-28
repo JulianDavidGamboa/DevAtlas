@@ -1,4 +1,5 @@
 // Everything search engines and social networks read, built from the site URL.
+import { AWS_PATH, AWS_SECTION_NAME, awsConceptHref, domainAnchor } from './aws';
 import { normalizePath } from './navigation';
 import { buildFilterSearch } from './url-state';
 
@@ -61,24 +62,24 @@ interface ConceptFacts {
   level: string;
 }
 
-/** Breadcrumb and lesson of a concept page, limited to what the page shows. */
-export function conceptStructuredData(
-  site: string | URL,
-  { title, slug, description, area, level }: ConceptFacts,
-) {
-  const url = canonicalUrl(site, `/conceptos/${slug}`);
-  const areaSearch = buildFilterSearch('', { area: area.id, level: 'all' });
-  const trail = [
-    ['Conceptos', absoluteUrl(site, '/')],
-    [area.name, absoluteUrl(site, `/${areaSearch}`)],
-    [title, url],
-  ];
+interface Lesson {
+  title: string;
+  description: string;
+  url: string;
+  /** Left out for lessons without a seniority level. */
+  level?: string | undefined;
+  about: string;
+  /** Names and addresses of the visible breadcrumb above the title. */
+  parents: [string, string][];
+}
 
+/** Breadcrumb and lesson of a concept page, limited to what the page shows. */
+function lessonStructuredData({ title, description, url, level, about, parents }: Lesson) {
   return [
     {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
-      itemListElement: trail.map(([name, item], index) => ({
+      itemListElement: [...parents, [title, url]].map(([name, item], index) => ({
         '@type': 'ListItem',
         position: index + 1,
         name,
@@ -92,11 +93,52 @@ export function conceptStructuredData(
       description,
       url,
       inLanguage: SITE_LANGUAGE,
-      educationalLevel: level,
-      about: area.name,
+      ...(level && { educationalLevel: level }),
+      about,
       isAccessibleForFree: true,
     },
   ];
+}
+
+export function conceptStructuredData(
+  site: string | URL,
+  { title, slug, description, area, level }: ConceptFacts,
+) {
+  const areaSearch = buildFilterSearch('', { area: area.id, level: 'all' });
+
+  return lessonStructuredData({
+    title,
+    description,
+    level,
+    about: area.name,
+    url: canonicalUrl(site, `/conceptos/${slug}`),
+    parents: [
+      ['Conceptos', absoluteUrl(site, '/')],
+      [area.name, absoluteUrl(site, `/${areaSearch}`)],
+    ],
+  });
+}
+
+interface AwsFacts extends Omit<ConceptFacts, 'area' | 'level'> {
+  domain: { id: number; name: string };
+}
+
+export function awsStructuredData(
+  site: string | URL,
+  { title, slug, description, domain }: AwsFacts,
+) {
+  const section = canonicalUrl(site, AWS_PATH);
+
+  return lessonStructuredData({
+    title,
+    description,
+    about: domain.name,
+    url: canonicalUrl(site, awsConceptHref(slug)),
+    parents: [
+      [AWS_SECTION_NAME, section],
+      [domain.name, `${section}#${domainAnchor(domain.id)}`],
+    ],
+  });
 }
 
 const escapeXml = (text: string) =>

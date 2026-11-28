@@ -111,13 +111,48 @@ a `path` leading to another concept is a placeholder: its page says it is under
 construction, carries `noindex, follow`, and stays out of the sitemap. Adding any
 of them makes it indexable on the next build. Nothing else needs to change.
 
+### Adding an AWS Developer concept
+
+Create `src/content/aws/<slug>.mdx`. It takes the fields above except `area`,
+`level` and `senior` (AWS concepts have no seniority level), plus:
+
+```yaml
+skills: ["1.3.4"]            # from src/content/aws-exam.json; the first sets domain and task
+services: ["Amazon DynamoDB"]
+buildsOn: [sharding]         # optional: generic concepts it extends
+examplesIntro: "..."         # optional: text shown above the configuration examples
+sources:                     # https:// pages under aws.amazon.com, no credentials
+  - title: "<page title>"
+    url: "<official AWS URL>"
+    checked: "2026-12-01"    # in quotes: an unquoted date fails the build
+```
+
+- The slug must be unique across both collections, and `simulacro` is reserved.
+- `code`, when present, needs `node` and `python`; the other languages are optional.
+- `path` lists AWS concepts.
+- The search also finds a concept by the names in `services`.
+- It is published only with a `diagram`. Until then it has no page, does not appear
+  in the search and does not count as coverage.
+- The complete example is `src/content/aws/reintentos-y-degradacion.mdx`; its claim
+  tests are `src/content/retry-claims.test.ts`.
+- `/aws` carries `noindex` and stays out of the sitemap until a concept is published.
+  The build warns that the `aws` collection is empty until the first file exists.
+
 ### Adding a diagram
 
 A diagram is a definition file in `src/lib/diagram/definitions/` registered in
-`src/lib/diagram/registry.ts`. The engine and the diagram component were built for
-the load balancer: a different kind of diagram may need changes to them (for
-example, the "Algoritmo de reparto" heading and the legend are written in
-`ConceptDiagram.tsx`).
+`src/lib/diagram/registry.ts`. Two kinds of behavior are driven by its data:
+
+- **Routing** (load balancer): each request goes to one of several targets and back.
+- **Calls** (`calls` in the definition, retries and degradation): the entity at the end
+  of the shared links calls one target. Each step sets `retry` (a strategy id, or
+  `selected` for the reader's choice), and optionally `breaker` and `fallback`.
+  Metrics with a `source` are computed from the calls of the last `history.seconds`
+  instead of written. A step that fixes `retry` disables the selector, and
+  `hidesOverload` keeps the target from glowing in a step.
+
+`choiceLabel` and `legend` rename the selector and the packet marks. Anything else
+(queues, fan-out, weighted traffic) still needs engine changes.
 
 ## Brand assets
 

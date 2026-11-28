@@ -2,7 +2,11 @@
 // real, with the content files of the project.
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { hasConceptContent } from '../lib/concept-content';
+import { loadAwsCatalog } from '../lib/load-catalog';
 import NotFoundPage from '../pages/404.astro';
+import * as awsConceptRoute from '../pages/aws/[slug].astro';
+import AwsConceptPage from '../pages/aws/[slug].astro';
+import AwsPage from '../pages/aws/index.astro';
 import SearchPage from '../pages/buscar.astro';
 import ConceptPage from '../pages/conceptos/[slug].astro';
 import * as conceptRoute from '../pages/conceptos/[slug].astro';
@@ -33,12 +37,19 @@ const { getStaticPaths } = conceptRoute as unknown as {
   getStaticPaths: () => Promise<StaticPath[]>;
 };
 
+const awsPaths = (awsConceptRoute as unknown as { getStaticPaths: () => Promise<StaticPath[]> })
+  .getStaticPaths;
+/** Pages that show a concept. */
+const isConcept = (path: string) =>
+  path.startsWith('/conceptos/') || path.startsWith('/aws/');
+
 const SECTIONS = [
   ['/', HomePage],
   ['/rutas', RoutesPage],
   ['/glosario', GlossaryPage],
   ['/test', TestPage],
   ['/buscar', SearchPage],
+  ['/aws', AwsPage],
 ] as const;
 
 const pages = new Map<string, Page>();
@@ -55,6 +66,13 @@ beforeAll(async () => {
     const path = `/conceptos/${params.slug}`;
     pages.set(path, await render(ConceptPage, path, { params, props }));
   }
+  for (const { params, props } of await awsPaths()) {
+    const path = `/aws/${params.slug}`;
+    pages.set(path, await render(AwsConceptPage, path, { params, props }));
+    published.add(path);
+  }
+  // The AWS section is worth indexing once it has a concept.
+  if ((await loadAwsCatalog()).pages.length > 0) published.add('/aws');
   for (const { data } of await getCollection('concepts')) {
     const concept = data as Parameters<typeof hasConceptContent>[0];
     if (hasConceptContent(concept)) published.add(`/conceptos/${concept.slug}`);
@@ -83,11 +101,12 @@ const structuredData = (page: Page) =>
     JSON.parse(script.textContent ?? ''),
   );
 
-const isIndexed = (path: string) => !path.startsWith('/conceptos/') || published.has(path);
+const isIndexed = (path: string) =>
+  (!isConcept(path) && path !== '/aws') || published.has(path);
 
 describe('every page', () => {
-  it('covers the sections and one page per concept', () => {
-    expect(pages.size).toBe(SECTIONS.length + CONCEPT_IDS.length);
+  it('covers the sections and one page per concept', async () => {
+    expect(pages.size).toBe(SECTIONS.length + CONCEPT_IDS.length + (await awsPaths()).length);
   });
 
   it('has a title and a description that no other page has', () => {
@@ -117,9 +136,7 @@ describe('every page', () => {
       expect(meta(page, 'og:url'), path).toBe(isIndexed(path) ? canonicalOf(path) : undefined);
       expect(meta(page, 'og:site_name'), path).toBe('Dev Atlas');
       expect(meta(page, 'og:locale'), path).toBe('es_ES');
-      expect(meta(page, 'og:type'), path).toBe(
-        path.startsWith('/conceptos/') ? 'article' : 'website',
-      );
+      expect(meta(page, 'og:type'), path).toBe(isConcept(path) ? 'article' : 'website');
       expect(meta(page, 'og:image'), path).toBe(image);
       expect(meta(page, 'og:image:width'), path).toBe('1200');
       expect(meta(page, 'og:image:height'), path).toBe('630');
@@ -223,10 +240,10 @@ describe('sitemap', () => {
   });
 
   it('includes every page file of the project that can be indexed', () => {
-    const files = Object.keys(import.meta.glob('../pages/*.astro'))
+    const files = Object.keys(import.meta.glob('../pages/{*,*/index}.astro'))
       .map((file) => file.replace('../pages/', '').replace(/\.astro$/, ''))
       .filter((name) => name !== '404')
-      .map((name) => (name === 'index' ? '/' : `/${name}`));
+      .map((name) => `/${name.replace(/(^|\/)index$/, '')}`);
 
     expect(SECTIONS.map(([path]) => path).sort()).toEqual(files.sort());
   });

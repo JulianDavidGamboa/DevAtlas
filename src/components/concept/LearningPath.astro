@@ -5,9 +5,11 @@ import { getLevel } from '../../lib/levels';
 
 interface Props {
   path: readonly PathItem[];
+  /** Section the concepts belong to. */
+  base?: string | undefined;
 }
 
-const { path } = Astro.props;
+const { path, base = '/conceptos' } = Astro.props;
 ---
 
 <section class="path" aria-labelledby="path-title" data-path>
@@ -16,11 +18,14 @@ const { path } = Astro.props;
     {
       path.map(({ slug, title, level, relation }) => (
         <li>
-          <a href={`/conceptos/${slug}`} style={`--level-color: var(--color-level-${level})`}>
+          <a
+            href={`${base}/${slug}`}
+            style={level && `--level-color: var(--color-level-${level})`}
+          >
             <span class="relation" data-relation>
               {relation === 'before' ? 'Antes' : 'Después'}
             </span>
-            <span class="level">{getLevel(level).name}</span>
+            {level && <span class="level">{getLevel(level).name}</span>}
             <span class="title">{title}</span>
           </a>
         </li>

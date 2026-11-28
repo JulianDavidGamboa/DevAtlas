@@ -1,0 +1,85 @@
+---
+// "Fuentes": the official pages an AWS concept was written from.
+import { AWS_DISCLAIMER } from '../../lib/aws';
+import type { AwsConceptData } from '../../lib/content-schema';
+
+interface Props {
+  sources: AwsConceptData['sources'];
+}
+
+const { sources } = Astro.props;
+// The date has no time: formatting it in another zone could move it a day.
+const day = new Intl.DateTimeFormat('es', { dateStyle: 'long', timeZone: 'UTC' });
+---
+
+<section class="sources" aria-labelledby="sources-title" data-sources>
+  <h2 id="sources-title">Fuentes</h2>
+  <ul>
+    {
+      sources.map(({ title, url, checked }) => (
+        <li>
+          <a href={url} target="_blank" rel="noopener noreferrer">
+            {title}{' '}
+            <span class="visually-hidden">(se abre en una pestaña nueva)</span>
+          </a>{' '}
+          <span>Consultada el {day.format(checked)}</span>
+        </li>
+      ))
+    }
+  </ul>
+  <p>{AWS_DISCLAIMER}</p>
+</section>
+
+<style>
+  .sources {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 var(--page-gutter) 72px;
+  }
+
+  h2,
+  p {
+    margin: 0;
+  }
+
+  h2 {
+    font: 500 30px var(--font-display);
+  }
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    overflow-wrap: anywhere;
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    min-width: var(--target-size);
+    min-height: var(--target-size);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  span,
+  p {
+    color: var(--color-text-muted);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+</style>

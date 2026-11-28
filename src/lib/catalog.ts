@@ -1,11 +1,12 @@
 // Checks the relations between collections, which a schema cannot see on its own.
 // Any problem throws, so a broken content file fails the build.
+import { failContent as fail } from './content-error';
 import type { AreaData, ConceptData, GlossaryData } from './content-schema';
 import { findDiagram } from './diagram/registry';
 import type { DiagramDefinition } from './diagram/types';
 import { ALL, sortConcepts, type Area, type ConceptSummary } from './filters';
 
-interface Entry<Data> {
+export interface Entry<Data> {
   id: string;
   data: Data;
 }
@@ -21,19 +22,17 @@ export interface Catalog {
   concepts: ConceptSummary[];
 }
 
-function fail(message: string): never {
-  throw new Error(`Invalid content: ${message}`);
-}
-
 /**
  * The offered algorithms must show what the diagram runs: its default among
  * them, in its order, and a list at all when some step follows the choice.
  */
 function checkAlgorithms(
-  { slug, algorithms, examples = [] }: ConceptData,
+  { slug, algorithms, examples = [] }: DiagramContent,
   diagram: DiagramDefinition,
 ) {
-  const choosable = diagram.steps.some((step) => step.routing.balance === 'selected');
+  const choosable = diagram.steps.some(
+    (step) => step.routing.balance === 'selected' || step.retry === 'selected',
+  );
   if (!algorithms?.length) {
     if (algorithms || choosable) {
       fail(`"${slug}" must list the algorithms of "${diagram.id}" it offers`);
@@ -68,8 +67,10 @@ function checkAlgorithms(
   }
 }
 
+type DiagramContent = Pick<ConceptData, 'slug' | 'diagram' | 'algorithms' | 'steps' | 'examples'>;
+
 /** The content of a concept must agree with the diagram it uses. */
-function checkDiagram(data: ConceptData) {
+export function checkDiagram(data: DiagramContent) {
   const { slug, diagram: id, algorithms = [], steps = [], examples = [] } = data;
   if (id === undefined) {
     if (algorithms.length > 0) fail(`"${slug}" lists algorithms but has no diagram`);
@@ -126,7 +127,8 @@ function toSummary({ data }: Entry<ConceptData>): ConceptSummary {
 export type PathItem = {
   slug: string;
   title: string;
-  level: ConceptData['level'];
+  /** Absent in sections without seniority levels. */
+  level?: ConceptData['level'];
   relation: 'before' | 'after';
 };
 

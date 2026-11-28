@@ -37,9 +37,11 @@ export function setConceptDone(done: readonly string[], slug: string, value: boo
   return done.includes(slug) ? [...done] : [...done, slug];
 }
 
-/** Only the concepts of the route count, so removed ones never inflate it. */
-export function getRouteProgress(route: Route, done: ReadonlySet<string>): RouteProgress {
-  const concepts = route.stages.flatMap((stage) => stage.concepts);
+/** Only the listed concepts count, so removed ones never inflate it. */
+export function getSlugProgress(
+  concepts: readonly { slug: string }[],
+  done: ReadonlySet<string>,
+): RouteProgress {
   const total = concepts.length;
   const seen = concepts.filter((concept) => done.has(concept.slug)).length;
 
@@ -50,3 +52,9 @@ export function getRouteProgress(route: Route, done: ReadonlySet<string>): Route
     complete: total > 0 && seen === total,
   };
 }
+
+export const getRouteProgress = (route: Route, done: ReadonlySet<string>): RouteProgress =>
+  getSlugProgress(
+    route.stages.flatMap((stage) => stage.concepts),
+    done,
+  );

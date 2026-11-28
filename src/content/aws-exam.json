@@ -1,0 +1,452 @@
+{
+  "code": "DVA-C03",
+  "guideUrl": "https://docs.aws.amazon.com/aws-certification/latest/developer-associate-03/developer-associate-03.html",
+  "domains": [
+    {
+      "id": 1,
+      "name": "Desarrollo con servicios de AWS",
+      "weight": 30,
+      "tasks": [
+        {
+          "id": "1.1",
+          "title": "Programar aplicaciones alojadas en AWS",
+          "skills": [
+            {
+              "id": "1.1.1",
+              "text": "Reconocer acoplamiento fuerte o débil y desacoplar con servicios"
+            },
+            {
+              "id": "1.1.2",
+              "text": "Elegir entre patrón síncrono o asíncrono"
+            },
+            {
+              "id": "1.1.3",
+              "text": "Tolerar fallos: reintentos con espera creciente y degradación controlada"
+            },
+            {
+              "id": "1.1.4",
+              "text": "Crear y mantener APIs, con validación y transformaciones"
+            },
+            {
+              "id": "1.1.5",
+              "text": "Llamar a servicios de AWS con sus API y SDK"
+            },
+            {
+              "id": "1.1.6",
+              "text": "Gestionar datos en streaming"
+            },
+            {
+              "id": "1.1.7",
+              "text": "Serializar y deserializar datos entre código y servicios"
+            },
+            {
+              "id": "1.1.8",
+              "text": "Implementar patrones orientados a eventos"
+            },
+            {
+              "id": "1.1.9",
+              "text": "Generar, revisar y mejorar código con asistentes de IA"
+            },
+            {
+              "id": "1.1.10",
+              "text": "Integrar servicios de IA gestionados"
+            }
+          ]
+        },
+        {
+          "id": "1.2",
+          "title": "Programar para AWS Lambda",
+          "skills": [
+            {
+              "id": "1.2.1",
+              "text": "Dar a una función Lambda acceso a recursos privados en una VPC"
+            },
+            {
+              "id": "1.2.2",
+              "text": "Configurar funciones: memoria, concurrencia, timeout, runtime, handler, capas, extensiones, variables"
+            },
+            {
+              "id": "1.2.3",
+              "text": "Tratar errores y ciclo de los eventos (destinos, colas de mensajes fallidos)"
+            },
+            {
+              "id": "1.2.4",
+              "text": "Conectar Lambda con otros servicios (código, event source mappings, destinos)"
+            }
+          ]
+        },
+        {
+          "id": "1.3",
+          "title": "Usar almacenes de datos",
+          "skills": [
+            {
+              "id": "1.3.1",
+              "text": "Gestionar el ciclo de vida de los datos (reglas de S3, TTL, retención)"
+            },
+            {
+              "id": "1.3.2",
+              "text": "Elegir almacén según los patrones de acceso"
+            },
+            {
+              "id": "1.3.3",
+              "text": "Decidir la caché adecuada según el almacén"
+            },
+            {
+              "id": "1.3.4",
+              "text": "Configurar DynamoDB: claves, índices, consistencia, query y scan"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Seguridad",
+      "weight": 26,
+      "tasks": [
+        {
+          "id": "2.1",
+          "title": "Autenticación y autorización",
+          "skills": [
+            {
+              "id": "2.1.1",
+              "text": "Implementar identidad federada"
+            },
+            {
+              "id": "2.1.2",
+              "text": "Controlar el acceso: permisos finos, tokens de seguridad, MFA"
+            },
+            {
+              "id": "2.1.3",
+              "text": "Configurar el acceso programático a AWS"
+            },
+            {
+              "id": "2.1.4",
+              "text": "Dar acceso temporal con URL prefirmadas (S3, CloudFront)"
+            },
+            {
+              "id": "2.1.5",
+              "text": "Hacer llamadas autenticadas a servicios de AWS"
+            },
+            {
+              "id": "2.1.6",
+              "text": "Definir permisos de identidades IAM y de recursos"
+            },
+            {
+              "id": "2.1.7",
+              "text": "Asumir un rol de IAM"
+            }
+          ]
+        },
+        {
+          "id": "2.2",
+          "title": "Cifrado y datos sensibles",
+          "skills": [
+            {
+              "id": "2.2.1",
+              "text": "Cifrar en reposo y en tránsito"
+            },
+            {
+              "id": "2.2.2",
+              "text": "Gestionar certificados (ACM, Private CA)"
+            },
+            {
+              "id": "2.2.3",
+              "text": "Elegir cifrado en el cliente o en el servidor"
+            },
+            {
+              "id": "2.2.4",
+              "text": "Cifrar y descifrar con claves de cifrado"
+            },
+            {
+              "id": "2.2.5",
+              "text": "Generar certificados y claves SSH para desarrollo"
+            },
+            {
+              "id": "2.2.6",
+              "text": "Identificar, enmascarar y restringir datos sensibles"
+            },
+            {
+              "id": "2.2.7",
+              "text": "Guardar secretos en un servicio de gestión de secretos"
+            }
+          ]
+        },
+        {
+          "id": "2.3",
+          "title": "Riesgos de integrar servicios de IA",
+          "skills": [
+            {
+              "id": "2.3.1",
+              "text": "Pedir y administrar el acceso a servicios de IA"
+            },
+            {
+              "id": "2.3.2",
+              "text": "Proteger la privacidad de lo que se envía a la IA"
+            },
+            {
+              "id": "2.3.3",
+              "text": "Filtrar y controlar entradas y salidas del modelo"
+            },
+            {
+              "id": "2.3.4",
+              "text": "Asegurar las interacciones de agentes de IA"
+            },
+            {
+              "id": "2.3.5",
+              "text": "Proteger contenido sensible en los logs de uso de IA"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Pruebas y despliegue",
+      "weight": 22,
+      "tasks": [
+        {
+          "id": "3.1",
+          "title": "Preparar artefactos",
+          "skills": [
+            {
+              "id": "3.1.1",
+              "text": "Gestionar dependencias dentro de los paquetes"
+            },
+            {
+              "id": "3.1.2",
+              "text": "Construir y gestionar imágenes de contenedor"
+            },
+            {
+              "id": "3.1.3",
+              "text": "Usar repositorios de código en los entornos de despliegue"
+            },
+            {
+              "id": "3.1.4",
+              "text": "Gestionar la configuración propia de cada entorno"
+            },
+            {
+              "id": "3.1.5",
+              "text": "Usar etapas, URL y endpoints de API Gateway"
+            }
+          ]
+        },
+        {
+          "id": "3.2",
+          "title": "Probar en entornos de AWS",
+          "skills": [
+            {
+              "id": "3.2.1",
+              "text": "Desarrollar y validar pruebas (SAM, CDK, CloudFormation)"
+            },
+            {
+              "id": "3.2.2",
+              "text": "Simular APIs de dependencias externas"
+            },
+            {
+              "id": "3.2.3",
+              "text": "Crear eventos de prueba en JSON para Lambda y API Gateway"
+            },
+            {
+              "id": "3.2.4",
+              "text": "Crear y configurar entornos (alias, etiquetas, ramas, APIs)"
+            },
+            {
+              "id": "3.2.5",
+              "text": "Generar pruebas y automatizar su ejecución con IA de AWS"
+            }
+          ]
+        },
+        {
+          "id": "3.3",
+          "title": "Desplegar con CI/CD",
+          "skills": [
+            {
+              "id": "3.3.1",
+              "text": "Elegir el empaquetado de Lambda (zip, imagen, capas)"
+            },
+            {
+              "id": "3.3.2",
+              "text": "Desplegar contenedores (ECS, EKS, Fargate, actualización progresiva)"
+            },
+            {
+              "id": "3.3.3",
+              "text": "Usar plantillas de infraestructura como código"
+            },
+            {
+              "id": "3.3.4",
+              "text": "Desplegar revisiones con CodeDeploy"
+            },
+            {
+              "id": "3.3.5",
+              "text": "Orquestar el CI/CD con CodePipeline"
+            },
+            {
+              "id": "3.3.6",
+              "text": "Aplicar estrategias blue/green, canary y rolling"
+            },
+            {
+              "id": "3.3.7",
+              "text": "Revertir despliegues de forma automática o manual"
+            },
+            {
+              "id": "3.3.8",
+              "text": "Gestionar versiones y publicaciones con ramas y etiquetas"
+            },
+            {
+              "id": "3.3.9",
+              "text": "Apoyar el CI/CD con herramientas de IA de AWS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Resolución de problemas y optimización",
+      "weight": 22,
+      "tasks": [
+        {
+          "id": "4.1",
+          "title": "Ayudar a encontrar la causa raíz",
+          "skills": [
+            {
+              "id": "4.1.1",
+              "text": "Depurar defectos de código y de integración"
+            },
+            {
+              "id": "4.1.2",
+              "text": "Interpretar métricas, logs y trazas"
+            },
+            {
+              "id": "4.1.3",
+              "text": "Consultar logs para encontrar datos relevantes"
+            },
+            {
+              "id": "4.1.4",
+              "text": "Diagnosticar despliegues fallidos con sus logs"
+            },
+            {
+              "id": "4.1.5",
+              "text": "Analizar errores y obtener sugerencias con IA de AWS"
+            }
+          ]
+        },
+        {
+          "id": "4.2",
+          "title": "Logs, monitorización y observabilidad",
+          "skills": [
+            {
+              "id": "4.2.1",
+              "text": "Registrar comportamiento y estado con logs estructurados"
+            },
+            {
+              "id": "4.2.2",
+              "text": "Emitir métricas propias desde el código"
+            },
+            {
+              "id": "4.2.3",
+              "text": "Avisar ante hechos concretos (cuotas, fin de despliegue)"
+            },
+            {
+              "id": "4.2.4",
+              "text": "Implementar trazas"
+            },
+            {
+              "id": "4.2.5",
+              "text": "Vigilar la salud: health checks, liveness y readiness"
+            }
+          ]
+        },
+        {
+          "id": "4.3",
+          "title": "Optimizar aplicaciones",
+          "skills": [
+            {
+              "id": "4.3.1",
+              "text": "Aplicar concurrencia: Lambda, Auto Scaling, pools de hilos y conexiones"
+            },
+            {
+              "id": "4.3.2",
+              "text": "Ajustar memoria y cómputo"
+            },
+            {
+              "id": "4.3.3",
+              "text": "Optimizar la mensajería (colas, fan-out)"
+            },
+            {
+              "id": "4.3.4",
+              "text": "Implementar caché con servicios de AWS"
+            },
+            {
+              "id": "4.3.5",
+              "text": "Detectar cuellos de botella"
+            },
+            {
+              "id": "4.3.6",
+              "text": "Buscar mejoras de rendimiento y recursos con IA de AWS"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "services": [
+    "Amazon Athena",
+    "Amazon Data Firehose",
+    "Amazon Kinesis",
+    "Amazon OpenSearch Service",
+    "Amazon EventBridge",
+    "Amazon SNS",
+    "Amazon SQS",
+    "AWS Step Functions",
+    "Amazon EC2",
+    "AWS Elastic Beanstalk",
+    "AWS Lambda",
+    "Amazon ECR",
+    "Amazon ECS",
+    "Amazon EKS",
+    "Amazon Aurora",
+    "Amazon DynamoDB",
+    "Amazon ElastiCache",
+    "Amazon RDS",
+    "AWS Amplify",
+    "AWS CloudShell",
+    "AWS CodeArtifact",
+    "AWS CodeBuild",
+    "AWS CodeDeploy",
+    "AWS CodePipeline",
+    "AWS X-Ray",
+    "Amazon Bedrock",
+    "Amazon Bedrock AgentCore",
+    "Amazon Quick",
+    "Kiro",
+    "AWS AppConfig",
+    "AWS CDK",
+    "AWS CloudFormation",
+    "AWS CloudTrail",
+    "Amazon CloudWatch",
+    "Amazon CloudWatch Logs",
+    "AWS CLI",
+    "AWS SAM",
+    "AWS Systems Manager",
+    "Amazon API Gateway",
+    "Amazon CloudFront",
+    "Elastic Load Balancing (ELB)",
+    "AWS PrivateLink",
+    "Amazon Route 53",
+    "Amazon VPC",
+    "AWS Certificate Manager (ACM)",
+    "Amazon Cognito",
+    "AWS IAM",
+    "AWS KMS",
+    "AWS Private CA",
+    "AWS Secrets Manager",
+    "AWS STS",
+    "AWS WAF",
+    "Amazon EBS",
+    "Amazon EFS",
+    "Amazon S3",
+    "Amazon S3 Glacier"
+  ]
+}

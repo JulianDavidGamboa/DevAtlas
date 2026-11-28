@@ -73,6 +73,8 @@
   --color-diagram-person-orange: #f3b47f;
   --color-diagram-packet: #f3b47f;
   --color-diagram-reply: #9fd28f;
+  /* A reduced reply: light in both themes, like the other packets. */
+  --color-diagram-degraded: #c3a8f0;
   /* Letter inside a packet: both packet colors are light in both themes. */
   --color-diagram-mark-ink: #211e1b;
   /* Luminance of SVG masks, the same in both themes. */
@@ -239,6 +241,7 @@
   --color-diagram-person-orange: #a8602a;
   --color-diagram-packet: #f3b47f;
   --color-diagram-reply: #9fd28f;
+  --color-diagram-degraded: #c3a8f0;
   --opacity-diagram-shadow: 0.45;
   --opacity-diagram-highlight: 0.16;
 
@@ -335,6 +338,7 @@
     --color-diagram-person-orange: #a8602a;
     --color-diagram-packet: #f3b47f;
     --color-diagram-reply: #9fd28f;
+    --color-diagram-degraded: #c3a8f0;
     --opacity-diagram-shadow: 0.45;
     --opacity-diagram-highlight: 0.16;
     --color-diagram-broken: #c85448;

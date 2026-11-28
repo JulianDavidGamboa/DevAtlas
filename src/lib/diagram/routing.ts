@@ -28,6 +28,8 @@ export function pickTarget(
 
   const kind = routing.balance === 'rotate' ? 'rotate' : strategy.kind;
   switch (kind) {
+    // A retry strategy does not choose among targets.
+    case 'retry':
     case 'rotate':
       return { target: targets[rotation % targets.length]!, rotation: rotation + 1 };
     case 'hash':
