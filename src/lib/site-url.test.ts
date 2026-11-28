@@ -1,3 +1,4 @@
+import { inspect } from 'node:util';
 import { describe, expect, it } from 'vitest';
 import { PLACEHOLDER_SITE_URL, resolveSiteUrl, siteUrlGuard } from './site-url';
 
@@ -34,6 +35,42 @@ describe('resolveSiteUrl', () => {
     'https://user:secret@devatlas.test',
   ])('rejects %j', (value) => {
     expect(() => resolveSiteUrl(value)).toThrow(/SITE_URL/);
+  });
+
+  it.each([
+    ['devatlas.test', 'start it with http:// or https://'],
+    ['ftp://devatlas.test', 'start it with http:// or https://'],
+    ['https://user:secret@devatlas.test', 'remove the user name and password'],
+    ['https://devatlas.test/app', 'remove the path'],
+    ['https://devatlas.test/?a=1', 'remove the query'],
+    ['https://devatlas.test/#top', 'remove the fragment'],
+  ])('says what is wrong with %j', (value, advice) => {
+    expect(() => resolveSiteUrl(value)).toThrow(advice);
+  });
+
+  // Build logs are widely readable, so an error must not repeat a secret.
+  it.each([
+    'https://leak-user:leak-password@devatlas.test',
+    'https://leak-token@devatlas.test',
+    'https://devatlas.test/?token=leak-query',
+    'https://devatlas.test/#leak-fragment',
+    'ftp://leak-user:leak-password@devatlas.test',
+    'leak-user:leak-password@devatlas.test',
+    // These cannot be parsed as an address at all.
+    'https://leak-user:leak-password@dev atlas.test',
+    'https://devatlas.test:port?token=leak-query',
+    'devatlas.test/#leak-fragment',
+  ])('keeps the secrets of %j out of the error', (value) => {
+    let thrown: unknown;
+    try {
+      resolveSiteUrl(value);
+    } catch (error) {
+      thrown = error;
+    }
+
+    expect(thrown).toBeInstanceOf(Error);
+    // Everything a log would print, including a cause.
+    expect(inspect(thrown)).not.toContain('leak-');
   });
 });
 

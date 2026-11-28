@@ -21,26 +21,29 @@ export function resolveSiteUrl(value: string | undefined): SiteUrl {
   const text = value?.trim();
   if (!text) return { url: PLACEHOLDER_SITE_URL, isPlaceholder: true };
 
-  const invalid = () =>
+  // The value is never repeated: it may carry a password or a token.
+  const invalid = (advice: string) =>
     new Error(
-      `Invalid SITE_URL "${text}": use only the origin of the site, such as ` +
+      `Invalid SITE_URL: ${advice}. Use only the origin of the site, such as ` +
         `"${PLACEHOLDER_SITE_URL}" with your own domain.`,
     );
+  const needsScheme = 'start it with http:// or https://';
   let parsed: URL;
   try {
     parsed = new URL(text);
   } catch {
-    throw invalid();
+    throw invalid(`it is not a valid address; ${needsScheme} and check the host and port`);
   }
   // Every link of the site starts at the root, so a subfolder would break them.
-  const isOrigin =
-    ['http:', 'https:'].includes(parsed.protocol) &&
-    parsed.pathname === '/' &&
-    !parsed.search &&
-    !parsed.hash &&
-    !parsed.username &&
-    !parsed.password;
-  if (!isOrigin) throw invalid();
+  const rules: [broken: boolean, advice: string][] = [
+    [!['http:', 'https:'].includes(parsed.protocol), needsScheme],
+    [Boolean(parsed.username || parsed.password), 'remove the user name and password'],
+    [parsed.pathname !== '/', 'remove the path'],
+    [Boolean(parsed.search), 'remove the query'],
+    [Boolean(parsed.hash), 'remove the fragment'],
+  ];
+  const broken = rules.find(([isBroken]) => isBroken);
+  if (broken) throw invalid(broken[1]);
 
   return { url: parsed.origin, isPlaceholder: parsed.origin === PLACEHOLDER_SITE_URL };
 }
