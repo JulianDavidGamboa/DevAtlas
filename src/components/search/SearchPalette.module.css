@@ -1,0 +1,313 @@
+.palette {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 16px;
+  background: var(--color-surface);
+  box-shadow: 3px 4px 0 var(--color-ink);
+  color: var(--color-ink);
+}
+
+.field {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px 0 20px;
+}
+
+/* The ring surrounds the whole row, which is what looks like the input. */
+.field:has(input:focus-visible) {
+  outline: 2px solid var(--color-ink);
+  outline-offset: -4px;
+  border-radius: 16px 16px 0 0;
+}
+
+.field label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 64px;
+  color: var(--color-text-muted);
+}
+
+.field label svg {
+  flex: none;
+}
+
+.field input {
+  flex: 1;
+  min-width: 0;
+  height: 62px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--color-ink);
+  font: 500 18px var(--font-sans);
+  text-overflow: ellipsis;
+}
+
+.field input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+.palette kbd {
+  flex: none;
+  padding: 4px 7px;
+  border: 1px solid var(--color-border-key);
+  border-radius: 5px;
+  background: var(--color-bg);
+  color: var(--color-text-muted);
+  font: 600 11px var(--font-mono);
+}
+
+.hint {
+  margin-right: 8px;
+}
+
+.close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: var(--target-size);
+  min-height: var(--target-size);
+  padding: 0 4px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+}
+
+.kinds {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface-alt);
+}
+
+.kinds button {
+  min-height: var(--target-size);
+  padding: 0 14px;
+  border: 1px solid var(--color-border-key);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.kinds button:hover {
+  border-color: var(--color-ink);
+}
+
+.kinds button[aria-pressed='true'] {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-bg);
+}
+
+.kinds span {
+  font: 600 11px var(--font-mono);
+  opacity: var(--opacity-counter-pill);
+}
+
+.results {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 560px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-top: 1px solid var(--color-border);
+}
+
+.heading {
+  padding: 14px 20px 6px;
+  color: var(--color-text-muted);
+  font: 600 11px var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+  padding: 8px 20px 8px 17px;
+  border-left: 3px solid transparent;
+}
+
+.option[aria-selected='true'] {
+  border-left-color: var(--color-accent);
+  background: var(--color-selected-bg);
+}
+
+.icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 8px;
+  background: var(--color-accent);
+  color: var(--color-on-level);
+  font: 700 12px var(--font-mono);
+}
+
+.option[data-result-kind='term'] .icon {
+  background: var(--color-level-junior);
+}
+
+.option[data-result-kind='route'] .icon {
+  background: var(--color-level-trainee);
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.description {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tag {
+  flex: none;
+  color: var(--color-text-muted);
+  font: 600 11px var(--font-mono);
+  letter-spacing: 0.04em;
+}
+
+/* Keeps its space, so the tags stay aligned while the selection moves. */
+.option .enter {
+  visibility: hidden;
+}
+
+.option[aria-selected='true'] .enter {
+  visibility: visible;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  overflow: auto;
+  padding: 40px 24px;
+  border-top: 1px solid var(--color-border);
+  text-align: center;
+}
+
+.empty p {
+  max-width: 380px;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.empty p:first-child {
+  color: var(--color-ink);
+  font: 500 22px var(--font-display);
+}
+
+.empty a {
+  display: flex;
+  align-items: center;
+  min-height: var(--target-size);
+  padding: 0 20px;
+  border: 1px solid var(--color-ink);
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.keys {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  padding: 10px 20px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface-alt);
+  color: var(--color-text-muted);
+  font: 500 12px var(--font-mono);
+}
+
+/* Phones have no arrow keys, and the room goes to the results. */
+@media (max-width: 479px) {
+  .keys,
+  .hint,
+  .option .enter {
+    display: none;
+  }
+
+  .field {
+    padding-left: 14px;
+  }
+
+  .field input {
+    font-size: 16px;
+  }
+
+  .kinds {
+    gap: 6px;
+    padding: 8px 12px;
+  }
+
+  .kinds button {
+    padding: 0 12px;
+  }
+
+  .option {
+    gap: 10px;
+    padding-right: 12px;
+    padding-left: 11px;
+  }
+
+  .heading {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+}
+
+/* At 320px (400% zoom) a single line would hide most of each description. */
+@media (max-width: 359px) {
+  .description {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (forced-colors: active) {
+  .kinds button[aria-pressed='true'],
+  .option[aria-selected='true'] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}

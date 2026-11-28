@@ -1,0 +1,100 @@
+.explorer {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 32px var(--page-gutter) 72px;
+  gap: 24px;
+}
+
+/* The URL asks for another route than the static page shows. */
+:global(html[data-filters-pending]) .explorer {
+  visibility: hidden;
+}
+
+.levels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 14px;
+}
+
+.level {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  padding: 16px 18px;
+  border: 1.5px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  text-align: left;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s,
+    border-color 0.2s;
+}
+
+.level:hover {
+  border-color: var(--color-ink);
+  transform: translateY(-2px);
+}
+
+.level[aria-pressed='true'] {
+  border-color: var(--color-ink);
+  background: var(--level-color);
+  box-shadow: var(--shadow-hard);
+  color: var(--color-on-level);
+}
+
+.levelNumber,
+.levelSeen {
+  opacity: var(--opacity-counter-pill);
+}
+
+.level[aria-pressed='true'] .levelNumber,
+.level[aria-pressed='true'] .levelSeen {
+  opacity: var(--opacity-counter-pill-pressed);
+}
+
+.levelNumber {
+  font: 600 11px/1 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.levelName {
+  font: 600 24px/1.1 var(--font-display);
+}
+
+.levelSeen {
+  font: 500 12px var(--font-mono);
+}
+
+/* Narrow screens: two compact columns keep the route close to the top. */
+@media (max-width: 479px) {
+  .levels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .level {
+    gap: 6px;
+    padding: 12px 14px;
+  }
+
+  .levelName {
+    font-size: 20px;
+  }
+}
+
+/* High contrast modes drop backgrounds, which carry the pressed state. */
+@media (forced-colors: active) {
+  .level[aria-pressed='true'] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}

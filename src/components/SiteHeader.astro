@@ -1,0 +1,200 @@
+---
+import { MAIN_NAV, SEARCH_NAV, getAriaCurrent } from '../lib/navigation';
+import { DEFAULT_SHORTCUT_HINT } from '../lib/platform';
+import ThemeToggle from './ThemeToggle.astro';
+
+const { pathname } = Astro.url;
+---
+
+<header class="site-header">
+  <a class="brand" href="/">
+    <span class="brand-mark" aria-hidden="true">{'{}'}</span>
+    <span class="brand-name">Dev Atlas</span>
+  </a>
+
+  <nav class="main-nav" aria-label="Principal">
+    <ul>
+      {
+        MAIN_NAV.map((item) => (
+          <li>
+            <a href={item.href} aria-current={getAriaCurrent(item, pathname)}>
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+
+  <div class="actions">
+    <a
+      class="search-link"
+      data-search-trigger
+      href={SEARCH_NAV.href}
+      aria-current={getAriaCurrent(SEARCH_NAV, pathname)}
+    >
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <circle cx="7" cy="7" r="5"></circle>
+        <path d="M11 11l3.5 3.5"></path>
+      </svg>
+      <span>{SEARCH_NAV.label}<span class="visually-hidden"> en todo el sitio</span></span>
+      <kbd data-search-shortcut aria-hidden="true">{DEFAULT_SHORTCUT_HINT}</kbd>
+    </a>
+    <ThemeToggle />
+  </div>
+</header>
+
+<script>
+  import { getSearchShortcutHint } from '../lib/platform';
+
+  const hint = getSearchShortcutHint(navigator.platform);
+  for (const key of document.querySelectorAll('[data-search-shortcut]')) {
+    key.textContent = hint;
+  }
+</script>
+
+<style>
+  .site-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px var(--page-gutter) 18px;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: var(--target-size);
+  }
+
+  .brand-mark {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--color-ink);
+    color: var(--color-bg);
+    font: 600 13px var(--font-mono);
+  }
+
+  .brand-name {
+    font: 600 22px var(--font-display);
+  }
+
+  .main-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 32px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .main-nav a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--target-size);
+    min-height: var(--target-size);
+    border-bottom: 2px solid transparent;
+  }
+
+  .main-nav a:hover {
+    border-bottom-color: var(--color-border-control);
+  }
+
+  .main-nav a[aria-current] {
+    border-bottom-color: var(--color-ink);
+    font-weight: 600;
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .search-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: var(--target-size);
+    padding: 0 12px 0 16px;
+    border: 1px solid var(--color-border-control);
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .search-link:hover {
+    border-color: var(--color-ink);
+  }
+
+  .search-link[aria-current] {
+    border-color: var(--color-ink);
+    box-shadow: var(--shadow-hard);
+    color: var(--color-ink);
+  }
+
+  kbd {
+    padding: 3px 6px;
+    border: 1px solid var(--color-border-key);
+    border-radius: 5px;
+    background: var(--color-bg);
+    color: var(--color-text-muted);
+    font: 600 11px var(--font-mono);
+  }
+
+  /* Narrow screens: brand and actions share a row, the navigation sits below. */
+  @media (max-width: 819px) {
+    .site-header {
+      row-gap: 8px;
+      column-gap: 12px;
+      padding-top: 12px;
+      padding-bottom: 8px;
+      /* Keeps keyboard order aligned with the visual order where supported. */
+      reading-flow: flex-visual;
+    }
+
+    .main-nav {
+      order: 1;
+      width: 100%;
+    }
+
+    .main-nav ul {
+      column-gap: clamp(16px, 6vw, 32px);
+    }
+  }
+
+  /* A keyboard hint has no use on phone-sized screens, and the space is needed. */
+  @media (max-width: 479px) {
+    .search-link {
+      gap: 8px;
+      padding: 0 14px;
+    }
+
+    kbd {
+      display: none;
+    }
+  }
+</style>

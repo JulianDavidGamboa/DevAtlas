@@ -1,0 +1,185 @@
+.thumbnail {
+  position: relative;
+  display: block;
+  height: 100px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--level-tint);
+}
+
+/* Flow: a packet traveling between two nodes. */
+.node,
+.wire,
+.dot {
+  position: absolute;
+  top: 50%;
+}
+
+.node {
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
+  border-radius: 5px;
+  background: var(--level-color);
+}
+
+.start {
+  left: 12%;
+}
+
+.end {
+  right: 12%;
+}
+
+.wire {
+  right: 20%;
+  left: 20%;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--level-color);
+  opacity: 0.35;
+}
+
+/* As wide as the thumbnail, so translating it by a percentage moves the dot. */
+.track {
+  position: absolute;
+  inset: 0;
+  transform: translateX(48%);
+}
+
+.dot {
+  left: 0;
+  width: 10px;
+  height: 10px;
+  margin-top: -5px;
+  border: 1.5px solid var(--color-diagram-ink);
+  border-radius: 50%;
+  background: var(--color-diagram-packet);
+}
+
+.bars,
+.loop {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.bars {
+  align-items: flex-end;
+  gap: 10px;
+  padding-bottom: 20px;
+}
+
+.bar {
+  width: 12px;
+  height: 56px;
+  border-radius: 3px;
+  background: var(--level-color);
+  transform: scaleY(0.5);
+  transform-origin: bottom;
+}
+
+.bar:nth-child(2) {
+  transform: scaleY(0.85);
+}
+
+.bar:nth-child(3) {
+  transform: scaleY(0.4);
+}
+
+.bar:nth-child(4) {
+  transform: scaleY(0.7);
+}
+
+.loop {
+  align-items: center;
+}
+
+.ring {
+  width: 48px;
+  height: 48px;
+  border: 2px dashed var(--level-color);
+  border-radius: 50%;
+}
+
+.core {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--level-color);
+}
+
+/*
+ * Motion exists only for people who allow it, and only once the script marks a
+ * thumbnail as visible (see lib/thumbnail-motion.ts).
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .thumbnail[data-motion] .track {
+    animation: travel 2.6s ease-in-out infinite;
+  }
+
+  .thumbnail[data-motion] .bar {
+    animation: grow 2.2s ease-in-out infinite;
+  }
+
+  .thumbnail[data-motion] .bar:nth-child(2) {
+    animation-delay: -0.5s;
+  }
+
+  .thumbnail[data-motion] .bar:nth-child(3) {
+    animation-delay: -1s;
+  }
+
+  .thumbnail[data-motion] .bar:nth-child(4) {
+    animation-delay: -1.5s;
+  }
+
+  .thumbnail[data-motion] .ring {
+    animation: spin 6s linear infinite;
+  }
+
+  .thumbnail[data-motion][data-alternate] .track {
+    animation-delay: -1.2s;
+  }
+
+  /* Must be as specific as the rules above, whose shorthand resets the state. */
+  .thumbnail[data-motion='paused'] :is(.track, .bar, .ring) {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes travel {
+  0% {
+    opacity: 0;
+    transform: translateX(16%);
+  }
+
+  15%,
+  85% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateX(80%);
+  }
+}
+
+@keyframes grow {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

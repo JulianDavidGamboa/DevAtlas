@@ -1,0 +1,44 @@
+---
+// The step guide as plain text: for concepts without a diagram, and for readers
+// without scripts.
+import type { ConceptData } from '../../lib/content-schema';
+
+interface Props {
+  steps: NonNullable<ConceptData['steps']>;
+}
+
+const { steps } = Astro.props;
+---
+
+<ol data-static-guide>
+  {
+    steps.map((step) => (
+      <li>
+        <strong>{step.title}</strong>
+        <span>{step.text}</span>
+        <span>Observa: {step.watch}</span>
+        <span>Cambia: {step.delta}</span>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  ol {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin: 0;
+    padding-left: 20px;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  li > * {
+    display: block;
+  }
+
+  span {
+    color: var(--color-text-muted);
+  }
+</style>

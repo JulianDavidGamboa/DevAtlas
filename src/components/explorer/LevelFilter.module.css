@@ -1,0 +1,51 @@
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--target-size);
+  padding: 0 18px;
+  border: 1px solid var(--color-border-control);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-ink);
+  font-size: 15px;
+  font-weight: 500;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+}
+
+.pill:hover {
+  border-color: var(--color-ink);
+}
+
+.pill[aria-pressed='true'] {
+  border-color: var(--level-color);
+  background: var(--level-color);
+  color: var(--color-on-level);
+}
+
+.count {
+  font: 500 11px var(--font-mono);
+  opacity: var(--opacity-counter-pill);
+}
+
+.pill[aria-pressed='true'] .count {
+  opacity: var(--opacity-counter-pill-pressed);
+}
+
+/* High contrast modes drop backgrounds, which carry the pressed state. */
+@media (forced-colors: active) {
+  .pill[aria-pressed='true'] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}

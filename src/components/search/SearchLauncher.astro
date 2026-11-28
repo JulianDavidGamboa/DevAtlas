@@ -1,0 +1,25 @@
+---
+// Ctrl K, ⌘K and the search link of the header, on every page.
+// The code and the index load on demand. The styles cannot: the build does not
+// attach to the lazy chunk those that /buscar already uses.
+import './SearchDialog.module.css';
+import './SearchPalette.module.css';
+---
+
+<script>
+  import { bindSearchLauncher } from '../../lib/search-launcher';
+
+  bindSearchLauncher({
+    document,
+    load: async () => {
+      // `astro dev` only prepares React on pages with islands; the dialog needs
+      // it on every page. The build drops this branch.
+      if (import.meta.env.DEV && !('$RefreshReg$' in window)) {
+        await import('@vitejs/plugin-react/preamble');
+      }
+
+      return import('./search-dialog');
+    },
+    navigate: (path) => window.location.assign(path),
+  });
+</script>

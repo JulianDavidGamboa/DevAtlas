@@ -1,0 +1,31 @@
+---
+import PageIntro from '../components/PageIntro.astro';
+import GlossaryExplorer from '../components/glossary/GlossaryExplorer';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { loadCatalog, loadGlossary } from '../lib/load-catalog';
+
+const [{ areas }, terms] = await Promise.all([loadCatalog(), loadGlossary()]);
+---
+
+<BaseLayout
+  title="Glosario — Dev Atlas"
+  description="Términos de programación explicados en una frase, con su nivel y, cuando lo hay, el concepto relacionado."
+>
+  <Fragment slot="head">
+    <!-- Without scripting the list is complete: hide the controls that filter it. -->
+    <noscript>
+      <style is:inline>
+        [data-requires-js] {
+          display: none !important;
+        }
+      </style>
+    </noscript>
+  </Fragment>
+
+  <PageIntro eyebrow="Glosario" title="Los términos, en una frase." maxWidth={1100}>
+    Definiciones cortas para no perderte con el vocabulario. Cuando un término tiene su propio
+    concepto animado, te llevamos a él.
+  </PageIntro>
+
+  <GlossaryExplorer client:load terms={terms} areas={areas} />
+</BaseLayout>

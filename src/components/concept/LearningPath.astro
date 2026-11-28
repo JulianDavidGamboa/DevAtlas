@@ -1,0 +1,96 @@
+---
+// "Ruta de aprendizaje": what to read before and after this concept.
+import type { PathItem } from '../../lib/catalog';
+import { getLevel } from '../../lib/levels';
+
+interface Props {
+  path: readonly PathItem[];
+}
+
+const { path } = Astro.props;
+---
+
+<section class="path" aria-labelledby="path-title" data-path>
+  <h2 id="path-title">Ruta de aprendizaje</h2>
+  <ul>
+    {
+      path.map(({ slug, title, level, relation }) => (
+        <li>
+          <a href={`/conceptos/${slug}`} style={`--level-color: var(--color-level-${level})`}>
+            <span class="relation" data-relation>
+              {relation === 'before' ? 'Antes' : 'Después'}
+            </span>
+            <span class="level">{getLevel(level).name}</span>
+            <span class="title">{title}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .path {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 var(--page-gutter) 72px;
+  }
+
+  h2 {
+    margin: 0;
+    font: 500 30px var(--font-display);
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+    gap: 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+  }
+
+  a {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px;
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    background: var(--color-surface);
+    transition:
+      transform 0.25s ease,
+      box-shadow 0.25s ease;
+  }
+
+  a:hover {
+    box-shadow: var(--shadow-card-hover);
+    transform: translateY(-3px);
+  }
+
+  .relation,
+  .level {
+    color: var(--color-text-muted);
+    font: 600 11px/1 var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .level {
+    color: var(--level-color);
+    font-size: 12px;
+  }
+
+  .title {
+    font: 600 20px/1.2 var(--font-display);
+  }
+</style>

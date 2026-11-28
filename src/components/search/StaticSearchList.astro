@@ -1,0 +1,86 @@
+---
+// Everything the search knows, as plain links: the search page without scripting.
+import { routeAnchorHref } from '../../lib/routes';
+import { filterByKind, SEARCH_KINDS, type SearchEntry } from '../../lib/site-search';
+
+interface Props {
+  entries: readonly SearchEntry[];
+}
+
+const { entries } = Astro.props;
+
+// The query string of a route link does nothing without scripting.
+const hrefOf = ({ kind, level, href }: SearchEntry) =>
+  kind === 'route' ? routeAnchorHref(level) : href;
+---
+
+<div class="static-search">
+  <p>El buscador necesita JavaScript. Aquí tienes todo lo que encuentra.</p>
+  {
+    SEARCH_KINDS.map(({ id, heading }) => (
+      <section aria-labelledby={`static-${id}`}>
+        <h2 id={`static-${id}`}>{heading}</h2>
+        <ul>
+          {filterByKind(entries, id).map((entry) => (
+            <li>
+              <a href={hrefOf(entry)}>{entry.title}</a>
+              <span>{entry.description}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</div>
+
+<style>
+  .static-search {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  p,
+  h2 {
+    margin: 0;
+  }
+
+  p {
+    color: var(--color-text-muted);
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  h2 {
+    font: 500 26px var(--font-display);
+  }
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    flex-direction: column;
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    min-height: var(--target-size);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  span {
+    color: var(--color-text-muted);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+</style>

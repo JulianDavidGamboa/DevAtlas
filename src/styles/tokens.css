@@ -1,0 +1,369 @@
+/*
+ * Design tokens. This is the only stylesheet allowed to declare raw color values.
+ * Source: design/Main.dc.html (light) and design/MainDark.dc.html (dark).
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --color-bg: #f4ebe0;
+  --color-surface: #fbf6ee;
+  --color-surface-alt: #faf3e9;
+
+  /* Borders */
+  --color-border: #ddd3c5;
+  --color-border-card: #ddd0ba;
+  --color-border-control: #cbbfa9;
+  --color-border-key: #c6bbac;
+
+  /* Text and accent */
+  --color-ink: #1d1b18;
+  --color-text-muted: #5c554a;
+  /* Long running text, such as the glossary definitions. */
+  --color-text-body: #34302b;
+  --color-accent: #8a2f6a;
+
+  /* Seniority levels: text/fill color and soft background */
+  --color-level-trainee: #2a6f46;
+  --color-level-junior: #1f5fa8;
+  --color-level-semisenior: #a0560f;
+  --color-level-senior: #8a2f6a;
+  --color-level-master: #1d1b18;
+  --color-level-trainee-tint: #dcebdc;
+  --color-level-junior-tint: #d9e6f5;
+  /* Lightened from the design (#f3dfc3) so the level color reaches 4.5:1 on it. */
+  --color-level-semisenior-tint: #f7e8d4;
+  --color-level-senior-tint: #ecd6e4;
+  --color-level-master-tint: #dad3c4;
+  /* Text on a level color or on ink, as in pressed filters. */
+  --color-on-level: #fbf6ee;
+
+  /*
+   * Counter dimming. The design also dims the counter of a pressed pill, which
+   * fails 4.5:1 on several level colors, so that one stays opaque.
+   */
+  --opacity-counter-area: 0.75;
+  --opacity-counter-pill: 0.8;
+  --opacity-counter-pill-pressed: 1;
+
+  /* Isometric diagrams */
+  --color-diagram-ink: #211e1b;
+  --color-diagram-grid: #a8916f;
+  --color-diagram-blue-top-from: #dfebf9;
+  --color-diagram-blue-top-to: #cde0f5;
+  --color-diagram-blue-side-from: #bcd3ef;
+  --color-diagram-blue-side-to: #a9c5e8;
+  --color-diagram-orange-top-from: #fee6cc;
+  --color-diagram-orange-top-to: #fcd4ad;
+  --color-diagram-orange-side-from: #f9c697;
+  --color-diagram-orange-side-to: #f3b47f;
+  --color-diagram-slab-top-from: #f7f0e7;
+  --color-diagram-slab-top-to: #f0e7dc;
+  --color-diagram-slab-side-from: #ece2d5;
+  --color-diagram-slab-side-to: #e3d7c8;
+  --color-diagram-shadow: #6b5236;
+  --color-diagram-shade: #3a2a14;
+  --color-diagram-highlight: #ffffff;
+  --color-diagram-head: #fdf6ec;
+  --color-diagram-person-blue: #a9c5e8;
+  --color-diagram-person-yellow: #f6cd82;
+  --color-diagram-person-green: #b3d79f;
+  --color-diagram-person-violet: #cbbae6;
+  --color-diagram-person-orange: #f3b47f;
+  --color-diagram-packet: #f3b47f;
+  --color-diagram-reply: #9fd28f;
+  /* Letter inside a packet: both packet colors are light in both themes. */
+  --color-diagram-mark-ink: #211e1b;
+  /* Luminance of SVG masks, the same in both themes. */
+  --color-diagram-mask: #ffffff;
+  --opacity-diagram-shadow: 0.22;
+  --opacity-diagram-highlight: 0.75;
+
+  /* Diagram states */
+  --color-diagram-fail: #e5534b;
+  --color-diagram-fail-edge: #8f2a22;
+  --color-diagram-ok: #3fa456;
+  --color-diagram-glow: #f0552f;
+  --color-diagram-broken: #c0392b;
+  /* Darkens an entity that is out of service, and the cross drawn on it. */
+  --color-diagram-outage: #2b2825;
+  --color-diagram-cross: #ffffff;
+
+  /* Metric chips and tool buttons of the diagrams */
+  --color-chip: #fbf7f1;
+  --color-tool-border: #34302b;
+  --color-metric-good: #4caf50;
+  --color-metric-warn-bar: #e8a33a;
+  /* Darkened from the design (#a5650c), which gives 4.4:1 on a chip. */
+  --color-metric-warn: #955a09;
+  --color-metric-bad: #c0392b;
+  --color-metric-flash: #7fc278;
+
+  /*
+   * Unfilled step segments and unanswered marks. Darker than the design
+   * (#d9ccb5 and #8f877c) to reach 3:1.
+   */
+  --color-control-off: #857d72;
+  --color-progress-current: #c9a3bb;
+  --color-progress-pending: #d9ccb5;
+  /* Empty part of the route and level test bars. */
+  --color-progress-track: #e4d8c3;
+
+  /* Label of a button that cannot be used yet, on the pending color. */
+  --color-disabled-text: #5c554a;
+
+  /* Chosen option of the level test and selected search result */
+  --color-selected-bg: #f1dfe9;
+  /* Behind the search dialog */
+  --color-backdrop: rgba(29, 27, 24, 0.5);
+
+  /* Quiz and step guide */
+  --color-note-bg: #f1e6d6;
+  --color-answer-right-bg: #e7efd9;
+  /* Darkened from the design (#3f8f4e) so the check mark reaches 4.5:1. */
+  --color-answer-right: #347a42;
+  --color-answer-wrong: #c0392b;
+  --color-answer-wrong-bg: #f8d5cf;
+  --color-feedback-wrong-bg: #f8e6e1;
+
+  /*
+   * Code blocks stay dark in both themes: inverting them, as the dark design
+   * does, turns them into the brightest area of the page.
+   */
+  --color-code-bg: #1d1b18;
+  --color-code-border: #34302b;
+  --color-code-control-border: #8a8277;
+  --color-code-text: #f4ebe0;
+  --color-code-muted: #c6bbac;
+  --color-code-comment: #a79e91;
+  --color-code-keyword: #f3b47f;
+  --color-code-string: #b3d79f;
+  --color-code-string-expression: #b3d79f;
+  --color-code-function: #a9c5e8;
+  --color-code-constant: #f6cd82;
+  --color-code-parameter: #cbbae6;
+  --color-code-punctuation: #d9d2c6;
+  --color-code-link: #a9c5e8;
+
+  /* Names the build-time highlighter writes into the markup. */
+  --astro-code-foreground: var(--color-code-text);
+  --astro-code-background: var(--color-code-bg);
+  --astro-code-token-comment: var(--color-code-comment);
+  --astro-code-token-keyword: var(--color-code-keyword);
+  --astro-code-token-string: var(--color-code-string);
+  --astro-code-token-string-expression: var(--color-code-string-expression);
+  --astro-code-token-function: var(--color-code-function);
+  --astro-code-token-constant: var(--color-code-constant);
+  --astro-code-token-parameter: var(--color-code-parameter);
+  --astro-code-token-punctuation: var(--color-code-punctuation);
+  --astro-code-token-link: var(--color-code-link);
+  --astro-code-token-inserted: var(--color-code-string);
+  --astro-code-token-deleted: var(--color-code-keyword);
+  --astro-code-token-changed: var(--color-code-constant);
+
+  /* Elevation */
+  --shadow-hard: 1.5px 2px 0 var(--color-ink);
+  --shadow-panel: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 10px 22px -16px rgba(80, 60, 35, 0.4);
+  --shadow-card-hover: 0 12px 26px rgba(60, 40, 10, 0.12);
+
+  /* Typography */
+  --font-display: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, Consolas, monospace;
+
+  /* Layout */
+  --page-gutter: clamp(16px, 4vw, 48px);
+  --target-size: 44px;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  /*
+   * Reviewed by hand: the inverted design made surfaces darker than the page.
+   * Background and surface are swapped so raised elements stay lighter.
+   */
+  --color-bg: #241d12;
+  --color-surface: #2d251b;
+  --color-surface-alt: #282117;
+
+  --color-border: #423b31;
+  --color-border-card: #50432c;
+  --color-border-control: #5d523d;
+  --color-border-key: #5a5042;
+
+  --color-ink: #dad7d3;
+  --color-text-muted: #aea89e;
+  --color-text-body: #c9c5c0;
+  --color-accent: #c675aa;
+
+  --color-level-trainee: #8bcba5;
+  --color-level-junior: #5b94d4;
+  --color-level-semisenior: #e3a160;
+  --color-level-senior: #c675aa;
+  --color-level-master: #dad7d3;
+  --color-level-trainee-tint: #233023;
+  --color-level-junior-tint: #1a2633;
+  --color-level-semisenior-tint: #43341f;
+  --color-level-senior-tint: #34232e;
+  --color-level-master-tint: #433e34;
+  --color-on-level: #241d12;
+
+  /*
+   * Diagrams, reviewed by hand: the inverted design lit the blocks from below,
+   * so top faces are now lighter than side faces.
+   */
+  --color-diagram-ink: #d7d3d0;
+  --color-diagram-grid: #8e7a5d;
+  --color-diagram-blue-top-from: #2f4c70;
+  --color-diagram-blue-top-to: #28425f;
+  --color-diagram-blue-side-from: #22374f;
+  --color-diagram-blue-side-to: #18293d;
+  --color-diagram-orange-top-from: #77491f;
+  --color-diagram-orange-top-to: #663e1a;
+  --color-diagram-orange-side-from: #4f2e11;
+  --color-diagram-orange-side-to: #3b220c;
+  --color-diagram-slab-top-from: #43392b;
+  --color-diagram-slab-top-to: #3a3125;
+  --color-diagram-slab-side-from: #30291f;
+  --color-diagram-slab-side-to: #261f16;
+  --color-diagram-shadow: #000000;
+  --color-diagram-shade: #000000;
+  --color-diagram-highlight: #ffffff;
+  --color-diagram-head: #271d0f;
+  --color-diagram-person-blue: #3b6396;
+  --color-diagram-person-yellow: #9a6d1a;
+  --color-diagram-person-green: #55803e;
+  --color-diagram-person-violet: #5d4a82;
+  --color-diagram-person-orange: #a8602a;
+  --color-diagram-packet: #f3b47f;
+  --color-diagram-reply: #9fd28f;
+  --opacity-diagram-shadow: 0.45;
+  --opacity-diagram-highlight: 0.16;
+
+  --color-diagram-broken: #c85448;
+  --color-diagram-outage: #000000;
+
+  --color-chip: #2d251b;
+  --color-tool-border: #c9c5c0;
+  --color-metric-good: #57ab5a;
+  --color-metric-warn-bar: #bc8025;
+  --color-metric-warn: #e6ac5c;
+  /* Lightened from the inverted design (#c85448), which gives 3.5:1. */
+  --color-metric-bad: #e5776b;
+
+  --color-control-off: #827c72;
+  --color-progress-current: #623f55;
+  --color-progress-pending: #544730;
+  --color-progress-track: #433a2c;
+  --color-disabled-text: #c9c5c0;
+
+  --color-selected-bg: #2e1e27;
+  --color-backdrop: rgba(0, 0, 0, 0.65);
+
+  /* Darker than the inverted design (#352c1e) so the accent reaches 4.5:1. */
+  --color-note-bg: #2f2619;
+  --color-answer-right-bg: #2c3220;
+  --color-answer-right: #71b87f;
+  --color-answer-wrong: #e5776b;
+  --color-answer-wrong-bg: #3b1d18;
+  --color-feedback-wrong-bg: #2d1b16;
+
+  --color-code-bg: #17120b;
+  --color-code-border: #423b31;
+  --color-code-control-border: #7a7165;
+  --color-code-text: #e8e2d9;
+  --color-code-muted: #b5ac9e;
+
+  /* A white inner highlight and a brown glow do not work on dark surfaces. */
+  --shadow-panel: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 10px 22px -16px rgba(0, 0, 0, 0.7);
+  --shadow-card-hover: 0 12px 26px rgba(0, 0, 0, 0.35);
+}
+
+/*
+ * Without scripting nothing sets data-theme, so a dark system preference is
+ * followed here. A copy of the block above, which a test keeps identical.
+ */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --color-bg: #241d12;
+    --color-surface: #2d251b;
+    --color-surface-alt: #282117;
+    --color-border: #423b31;
+    --color-border-card: #50432c;
+    --color-border-control: #5d523d;
+    --color-border-key: #5a5042;
+    --color-ink: #dad7d3;
+    --color-text-muted: #aea89e;
+    --color-text-body: #c9c5c0;
+    --color-accent: #c675aa;
+    --color-level-trainee: #8bcba5;
+    --color-level-junior: #5b94d4;
+    --color-level-semisenior: #e3a160;
+    --color-level-senior: #c675aa;
+    --color-level-master: #dad7d3;
+    --color-level-trainee-tint: #233023;
+    --color-level-junior-tint: #1a2633;
+    --color-level-semisenior-tint: #43341f;
+    --color-level-senior-tint: #34232e;
+    --color-level-master-tint: #433e34;
+    --color-on-level: #241d12;
+    --color-diagram-ink: #d7d3d0;
+    --color-diagram-grid: #8e7a5d;
+    --color-diagram-blue-top-from: #2f4c70;
+    --color-diagram-blue-top-to: #28425f;
+    --color-diagram-blue-side-from: #22374f;
+    --color-diagram-blue-side-to: #18293d;
+    --color-diagram-orange-top-from: #77491f;
+    --color-diagram-orange-top-to: #663e1a;
+    --color-diagram-orange-side-from: #4f2e11;
+    --color-diagram-orange-side-to: #3b220c;
+    --color-diagram-slab-top-from: #43392b;
+    --color-diagram-slab-top-to: #3a3125;
+    --color-diagram-slab-side-from: #30291f;
+    --color-diagram-slab-side-to: #261f16;
+    --color-diagram-shadow: #000000;
+    --color-diagram-shade: #000000;
+    --color-diagram-highlight: #ffffff;
+    --color-diagram-head: #271d0f;
+    --color-diagram-person-blue: #3b6396;
+    --color-diagram-person-yellow: #9a6d1a;
+    --color-diagram-person-green: #55803e;
+    --color-diagram-person-violet: #5d4a82;
+    --color-diagram-person-orange: #a8602a;
+    --color-diagram-packet: #f3b47f;
+    --color-diagram-reply: #9fd28f;
+    --opacity-diagram-shadow: 0.45;
+    --opacity-diagram-highlight: 0.16;
+    --color-diagram-broken: #c85448;
+    --color-diagram-outage: #000000;
+    --color-chip: #2d251b;
+    --color-tool-border: #c9c5c0;
+    --color-metric-good: #57ab5a;
+    --color-metric-warn-bar: #bc8025;
+    --color-metric-warn: #e6ac5c;
+    --color-metric-bad: #e5776b;
+    --color-control-off: #827c72;
+    --color-progress-current: #623f55;
+    --color-progress-pending: #544730;
+    --color-progress-track: #433a2c;
+    --color-disabled-text: #c9c5c0;
+    --color-selected-bg: #2e1e27;
+    --color-backdrop: rgba(0, 0, 0, 0.65);
+    --color-note-bg: #2f2619;
+    --color-answer-right-bg: #2c3220;
+    --color-answer-right: #71b87f;
+    --color-answer-wrong: #e5776b;
+    --color-answer-wrong-bg: #3b1d18;
+    --color-feedback-wrong-bg: #2d1b16;
+    --color-code-bg: #17120b;
+    --color-code-border: #423b31;
+    --color-code-control-border: #7a7165;
+    --color-code-text: #e8e2d9;
+    --color-code-muted: #b5ac9e;
+    --shadow-panel: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 10px 22px -16px rgba(0, 0, 0, 0.7);
+    --shadow-card-hover: 0 12px 26px rgba(0, 0, 0, 0.35);
+  }
+}

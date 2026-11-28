@@ -1,0 +1,32 @@
+.panel {
+  position: relative;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface-alt);
+  box-shadow: var(--shadow-panel);
+}
+
+/* The top left corner of the scene is empty. */
+.controls {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+}
+
+.controls button {
+  display: grid;
+  place-items: center;
+  width: var(--target-size);
+  height: var(--target-size);
+  padding: 0;
+  border: 1px solid var(--color-border-control);
+  border-radius: 10px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.controls button:hover {
+  border-color: var(--color-ink);
+}

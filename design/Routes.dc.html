@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Rutas por nivel — Dev Atlas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap">
+<style>
+/*theme-start*/:root,[data-theme=light]{--k-1d1b18:#1d1b18;--k-1f5fa8:#1f5fa8;--k-2a6f46:#2a6f46;--k-5c554a:#5c554a;--k-8a2f6a:#8a2f6a;--k-a0560f:#a0560f;--k-c6bbac:#c6bbac;--k-cbbfa9:#cbbfa9;--k-ddd3c5:#ddd3c5;--k-e4d8c3:#e4d8c3;--k-f4ebe0:#f4ebe0;--k-faf3e9:#faf3e9;--k-fbf6ee:#fbf6ee}
+[data-theme=dark]{--k-1d1b18:#dad7d3;--k-1f5fa8:#5b94d4;--k-2a6f46:#8bcba5;--k-5c554a:#aea89e;--k-8a2f6a:#c675aa;--k-a0560f:#e3a160;--k-c6bbac:#5a5042;--k-cbbfa9:#5d523d;--k-ddd3c5:#423b31;--k-e4d8c3:#433a2c;--k-f4ebe0:#2d251b;--k-faf3e9:#281f13;--k-fbf6ee:#241d12}/*theme-end*/
+body{margin:0;background:var(--k-f4ebe0);font-family:Inter,system-ui,sans-serif;color:var(--k-1d1b18)}
+*{box-sizing:border-box} a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--k-1d1b18);outline-offset:2px}
+button{font-family:inherit;cursor:pointer}
+.pill{font:500 15px Inter,sans-serif;transition:background .2s,color .2s,border-color .2s} .pill:hover{border-color:var(--k-1d1b18)}
+.row{transition:border-color .2s,box-shadow .2s} .row:hover{border-color:var(--k-1d1b18);box-shadow:1.5px 2.5px 0 var(--k-1d1b18)}
+.lv{transition:transform .2s,box-shadow .2s} .lv:hover{transform:translateY(-2px)}
+.btn{transition:transform .2s} .btn:hover{transform:translateY(-1px)}
+</style>
+</helmet>
+<div data-theme="{{theme}}" style="min-height:100%;display:flex;flex-direction:column;background:var(--k-f4ebe0);color:var(--k-1d1b18)">
+<header style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:20px 48px 18px;border-bottom:1px solid var(--k-ddd3c5)">
+  <a href="Main.dc.html" style="display:flex;align-items:center;gap:10px;min-height:44px">
+    <span style="width:28px;height:28px;border-radius:8px;background:var(--k-1d1b18);display:flex;align-items:center;justify-content:center;font:600 13px 'JetBrains Mono',monospace;color:var(--k-f4ebe0)">{}</span>
+    <span style="font:600 22px 'Fraunces',serif">Dev Atlas</span>
+  </a>
+  <nav aria-label="Principal" style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 32px;font:500 15px Inter,sans-serif">
+    <a href="Main.dc.html" style="min-height:44px;display:flex;align-items:center;border-bottom:2px solid transparent;font-weight:500">Conceptos</a>
+    <a href="Routes.dc.html" aria-current="page" style="min-height:44px;display:flex;align-items:center;border-bottom:2px solid var(--k-1d1b18);font-weight:600">Rutas por nivel</a>
+    <a href="Glossary.dc.html" style="min-height:44px;display:flex;align-items:center;border-bottom:2px solid transparent;font-weight:500">Glosario</a>
+  </nav>
+  <div style="display:flex;align-items:center;gap:8px">
+    <a href="Search.dc.html" aria-label="Buscar en todo el sitio" style="height:44px;display:flex;align-items:center;gap:10px;padding:0 12px 0 16px;border:1px solid var(--k-cbbfa9);border-radius:999px;background:var(--k-fbf6ee);color:var(--k-5c554a);font:500 14px Inter,sans-serif">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg>
+      <span>Buscar</span>
+      <kbd style="font:600 11px 'JetBrains Mono',monospace;padding:3px 6px;border:1px solid var(--k-c6bbac);border-radius:5px;background:var(--k-f4ebe0);color:var(--k-5c554a)">⌘K</kbd>
+    </a>
+    <button onClick="{ toggleTheme }" aria-label="{themeLabel}" style="width:44px;height:44px;border-radius:10px;border:1px solid var(--k-cbbfa9);background:var(--k-fbf6ee);color:var(--k-1d1b18);display:grid;place-items:center;padding:0">
+      <sc-if value="{isLight}" hint-placeholder-val="{true}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></sc-if>
+      <sc-if value="{isDark}" hint-placeholder-val="{false}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></sc-if>
+    </button>
+  </div>
+</header>
+<div style="max-width:1440px;width:100%;margin:0 auto;padding:48px 48px 0;display:flex;flex-direction:column;gap:12px">
+  <span style="font:500 12px 'JetBrains Mono',monospace;letter-spacing:.12em;color:var(--k-5c554a)">RUTAS POR NIVEL</span>
+  <h1 style="margin:0;font:500 52px/1.05 'Fraunces',serif;letter-spacing:-.02em">Qué estudiar, en qué orden.</h1>
+  <p style="margin:0;font:400 18px/1.55 Inter,sans-serif;color:var(--k-5c554a);max-width:680px">Cada ruta ordena los conceptos de un nivel en etapas, de las bases a lo avanzado, mezclando todas las áreas. Marca lo que ya dominas para ver tu avance.</p>
+  <a class="btn" href="Test.dc.html" style="align-self:flex-start;min-height:44px;display:flex;align-items:center;gap:8px;padding:0 20px;margin-top:6px;border-radius:999px;border:1.5px solid var(--k-1d1b18);background:var(--k-fbf6ee);font:500 15px Inter,sans-serif">¿No sabes por dónde empezar? Haz el test de nivel →</a>
+</div>
+
+<section aria-label="Elegir nivel" style="max-width:1440px;width:100%;margin:0 auto;padding:32px 48px 8px">
+  <div role="group" aria-label="Nivel de la ruta" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">
+    <sc-for list="{{levels}}" as="l" hint-placeholder-count="5">
+      <button class="lv" onClick="{{ l.pick }}" aria-pressed="{{ l.on }}" style="display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;padding:16px 18px;border-radius:14px;border:1.5px solid {{l.bd}};background:{{l.bg}};color:{{l.fg}};box-shadow:{{l.sh}}">
+        <span style="font:600 11px/1 'JetBrains Mono',monospace;letter-spacing:.08em;opacity:.85">NIVEL {{l.n}}</span>
+        <span style="font:600 24px/1.1 'Fraunces',serif">{{l.name}}</span>
+        <span style="font:500 12px 'JetBrains Mono',monospace;opacity:.85">{{l.seen}} de {{l.total}} vistos</span>
+      </button>
+    </sc-for>
+  </div>
+</section>
+
+<div style="max-width:1440px;width:100%;margin:0 auto;padding:24px 48px 72px;display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start">
+  <main style="flex:999 1 560px;min-width:0">
+    <ol style="margin:0;padding:0;list-style:none">
+      <sc-for list="{{rows}}" as="r" hint-placeholder-count="10">
+        <li style="position:relative;display:flex;gap:16px">
+          <div aria-hidden="true" style="flex:none;width:34px;position:relative">
+            <div style="position:absolute;left:16px;width:2px;top:{{r.lt}};bottom:{{r.lb}};background:var(--k-c6bbac)"></div>
+            <sc-if value="{{r.isStage}}" hint-placeholder-val="{{false}}"><div style="position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;background:{{r.color}};color:var(--k-fbf6ee);display:grid;place-items:center;font:700 14px 'JetBrains Mono',monospace;box-shadow:1.5px 2px 0 var(--k-1d1b18);border:1.5px solid var(--k-1d1b18)">{{r.n}}</div></sc-if>
+            <sc-if value="{{r.isItem}}" hint-placeholder-val="{{true}}"><div style="position:absolute;left:10px;top:26px;width:14px;height:14px;border-radius:50%;background:{{r.dot}};border:2px solid var(--k-1d1b18)"></div></sc-if>
+          </div>
+          <div style="flex:1;min-width:0;padding-bottom:{{r.pb}}px">
+            <sc-if value="{{r.isStage}}" hint-placeholder-val="{{false}}">
+              <div style="display:flex;flex-direction:column;gap:4px;padding-top:2px">
+                <span style="font:600 11px/1 'JetBrains Mono',monospace;letter-spacing:.1em;color:var(--k-5c554a)">ETAPA {{r.n}}</span>
+                <h2 style="margin:0;font:500 28px/1.15 'Fraunces',serif">{{r.title}}</h2>
+                <p style="margin:0;font:400 15px/1.5 Inter,sans-serif;color:var(--k-5c554a)">{{r.desc}}</p>
+              </div>
+            </sc-if>
+            <sc-if value="{{r.isItem}}" hint-placeholder-val="{{true}}">
+              <div class="row" style="display:flex;align-items:center;gap:6px;padding:6px 14px 6px 6px;background:var(--k-fbf6ee);border:1px solid var(--k-ddd3c5);border-radius:12px">
+                <button onClick="{{ r.toggle }}" aria-pressed="{{ r.done }}" aria-label="{{r.aria}}" style="flex:none;width:44px;height:44px;display:grid;place-items:center;background:transparent;border:0;padding:0">
+                  <span style="width:24px;height:24px;border-radius:7px;border:1.5px solid var(--k-1d1b18);background:{{r.cbg}};color:var(--k-fbf6ee);display:grid;place-items:center;transition:background .2s">
+                    <sc-if value="{{r.done}}" hint-placeholder-val="{{false}}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg></sc-if>
+                  </span>
+                </button>
+                <a href="Concept.dc.html" style="flex:1;min-width:0;min-height:44px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px">
+                  <span style="font:600 16px/1.3 Inter,sans-serif;color:{{r.fg}}">{{r.title}}</span>
+                  <span style="font:500 11px/1 'JetBrains Mono',monospace;color:var(--k-5c554a);letter-spacing:.04em">{{r.area}}</span>
+                </a>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="var(--k-5c554a)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 3l5 5-5 5"/></svg>
+              </div>
+            </sc-if>
+          </div>
+        </li>
+      </sc-for>
+    </ol>
+  </main>
+
+  <aside style="flex:1 1 300px;max-width:400px;min-width:0;display:flex;flex-direction:column;gap:20px">
+    <section style="background:var(--k-faf3e9);border:1px solid var(--k-ddd3c5);border-radius:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 10px 22px -16px rgba(80,60,35,.4);padding:20px;display:flex;flex-direction:column;gap:16px">
+      <span style="align-self:flex-start;padding:6px 12px;border-radius:999px;background:{{sum.color}};color:var(--k-fbf6ee);font:600 11px/1 'JetBrains Mono',monospace;letter-spacing:.08em">{{sum.upper}}</span>
+      <p style="margin:0;font:400 15px/1.55 Inter,sans-serif;color:var(--k-5c554a)">{{sum.desc}}</p>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;justify-content:space-between;font:600 12px 'JetBrains Mono',monospace"><span>Tu avance</span><span>{{sum.seen}} / {{sum.total}}</span></div>
+        <div role="progressbar" aria-label="Avance en la ruta" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{sum.pct}}" style="height:10px;border-radius:5px;background:var(--k-e4d8c3);overflow:hidden;border:1px solid var(--k-c6bbac)"><div style="height:100%;width:{{sum.pct}}%;background:{{sum.color}};transition:width .5s cubic-bezier(.65,0,.35,1)"></div></div>
+      </div>
+    </section>
+    <section style="display:flex;flex-direction:column;gap:12px">
+      <h2 style="margin:0;font:500 22px 'Fraunces',serif">Al terminar podrás</h2>
+      <ul style="margin:0;padding:0 0 0 20px;display:flex;flex-direction:column;gap:10px;font:400 15px/1.55 Inter,sans-serif;color:var(--k-5c554a)">
+        <sc-for list="{{outcomes}}" as="o" hint-placeholder-count="3"><li>{{o.t}}</li></sc-for>
+      </ul>
+    </section>
+    <sc-if value="{{hasNext}}" hint-placeholder-val="{{true}}">
+      <button class="btn" onClick="{{ goNext }}" style="min-height:48px;padding:0 22px;border-radius:999px;border:1px solid var(--k-1d1b18);background:var(--k-1d1b18);color:var(--k-f4ebe0);font:500 15px Inter,sans-serif;align-self:flex-start">Seguir con {{nextName}}</button>
+    </sc-if>
+  </aside>
+</div>
+<footer style="margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:24px 48px;border-top:1px solid var(--k-ddd3c5);font:400 14px Inter,sans-serif;color:var(--k-5c554a)">
+  <span>Dev Atlas · conceptos explicados con diagramas animados, de trainee a master.</span>
+  <nav aria-label="Secundaria" style="display:flex;flex-wrap:wrap;gap:4px 24px">
+    <a href="Main.dc.html" style="min-height:44px;display:flex;align-items:center">Conceptos</a>
+    <a href="Routes.dc.html" style="min-height:44px;display:flex;align-items:center">Rutas por nivel</a>
+    <a href="Glossary.dc.html" style="min-height:44px;display:flex;align-items:center">Glosario</a>
+  </nav>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":1900}}'>
+class Component extends DCLogic {
+  baseVals() {
+    const L = [
+      { id: 'trainee', name: 'Trainee', color: 'var(--k-2a6f46)', desc: 'Estás empezando. Qué es cada cosa, con analogías y ejemplos mínimos.', out: ['Leer y escribir programas sencillos.', 'Entender cómo se comunican un navegador y un servidor.', 'Moverte con Git y la terminal.'] },
+      { id: 'junior', name: 'Junior', color: 'var(--k-1f5fa8)', desc: 'Ya escribes código. Cómo se usa cada concepto en proyectos reales.', out: ['Construir y probar una API con base de datos.', 'Empaquetar tu aplicación y entender su seguridad básica.', 'Depurar problemas de red y de datos.'] },
+      { id: 'semi', name: 'Semisenior', color: 'var(--k-a0560f)', desc: 'Trabajas con autonomía. Por qué funciona así y cómo depurarlo.', out: ['Explicar por qué un servicio es lento o falla.', 'Diseñar módulos desacoplados.', 'Llevar cambios a producción con confianza.'] },
+      { id: 'senior', name: 'Senior', color: 'var(--k-8a2f6a)', desc: 'Diseñas sistemas. Tradeoffs, fallos y escala.', out: ['Diseñar un sistema que escale y resista fallos.', 'Elegir y justificar tradeoffs.', 'Guiar las decisiones técnicas del equipo.'] },
+      { id: 'master', name: 'Master', color: 'var(--k-1d1b18)', desc: 'Decides la arquitectura. Teoría, límites y decisiones a largo plazo.', out: ['Razonar sobre la correctitud de sistemas distribuidos.', 'Decidir arquitectura a largo plazo.', 'Entender el sistema hasta el kernel.'] }
+    ];
+    const AR = { prog: 'Programación', web: 'Web y APIs', db: 'Bases de datos', arq: 'Arquitectura', devops: 'Infraestructura y DevOps', dist: 'Sistemas distribuidos', sec: 'Seguridad', qa: 'Calidad y pruebas', net: 'Redes y SO' };
+    const R = {
+      trainee: [
+        ['Piensa como programador', 'Las ideas básicas que usarás en cualquier lenguaje.', [['Variables y tipos de datos', 'prog'], ['Condicionales y bucles', 'prog'], ['Depuración: leer un error', 'qa']]],
+        ['Tu entorno de trabajo', 'Herramientas para guardar tu código y moverte por una máquina.', [['Git: commits y ramas', 'devops'], ['Linux: procesos y permisos', 'net'], ['IP y puertos', 'net']]],
+        ['Cómo habla la web', 'Qué pasa entre un navegador y un servidor, y dónde viven los datos.', [['HTTP: petición y respuesta', 'web'], ['Cliente–servidor', 'arq'], ['Tablas, filas y claves', 'db'], ['Hash y contraseñas', 'sec']]]
+      ],
+      junior: [
+        ['Código sólido', 'Estructura y verifica lo que escribes.', [['Recursión', 'prog'], ['Programación orientada a objetos', 'prog'], ['Pruebas unitarias', 'qa']]],
+        ['Datos y APIs', 'Guarda, consulta y expone información.', [['SQL: JOINs', 'db'], ['API REST', 'web'], ['Cookies, sesiones y JWT', 'web']]],
+        ['Entregar y proteger', 'Empaqueta tu aplicación y entiende cómo viaja por la red.', [['Docker: imágenes y contenedores', 'devops'], ['Autenticación vs autorización', 'sec'], ['HTTPS y TLS', 'sec'], ['DNS: de nombre a IP', 'net'], ['TCP vs UDP', 'net']]]
+      ],
+      semi: [
+        ['Cómo corre tu código', 'Lo que ocurre bajo tu aplicación cuando hay carga.', [['Event loop', 'prog'], ['Concurrencia: hilos y locks', 'prog'], ['Índices en bases de datos', 'db'], ['Transacciones y ACID', 'db']]],
+        ['Diseño de servicios', 'Cómo organizar un sistema para que pueda cambiar.', [['Arquitectura hexagonal', 'arq'], ['Monolito vs microservicios', 'arq'], ['Caché', 'arq'], ['Pruebas de integración y mocks', 'qa']]],
+        ['Producción', 'Desplegar, proteger y operar con confianza.', [['CI/CD', 'devops'], ['Kubernetes: pods y servicios', 'devops'], ['OAuth 2.0 y OpenID Connect', 'sec'], ['OWASP: inyección y XSS', 'sec'], ['Idempotencia y reintentos', 'dist'], ['Proxy inverso y CDN', 'net']]]
+      ],
+      senior: [
+        ['Escalar', 'Hacer que el sistema crezca con la demanda.', [['Balanceo de carga', 'arq'], ['Sharding', 'db'], ['Replicación y réplicas de lectura', 'db'], ['Autoescalado', 'devops']]],
+        ['Resistir', 'Diseñar para que los fallos no se propaguen.', [['Circuit breaker', 'arq'], ['Colas y mensajería', 'arq'], ['Consistencia eventual', 'dist'], ['Teorema CAP', 'dist'], ['Pruebas de carga y caos', 'qa']]],
+        ['Sostener', 'Mantener el sistema seguro y evolutivo en el tiempo.', [['Infraestructura como código', 'devops'], ['Zero trust', 'sec'], ['Patrones de diseño', 'prog'], ['WebSockets y tiempo real', 'web'], ['Enrutamiento y BGP', 'net']]]
+      ],
+      master: [
+        ['Fundamentos teóricos', 'Las garantías y los límites que sostienen todo lo demás.', [['Consenso: Raft', 'dist'], ['CRDTs', 'dist'], ['Relojes lógicos y orden de eventos', 'dist'], ['Event sourcing y CQRS', 'arq']]],
+        ['Sistemas a escala', 'Decisiones que afectan a toda la organización.', [['Multi-región y failover', 'arq'], ['Observabilidad a escala', 'devops'], ['El optimizador de consultas', 'db'], ['HTTP/3 y QUIC', 'web']]],
+        ['Bajo el capó', 'Entender lo que hay debajo de las abstracciones.', [['Compiladores: del código al ejecutable', 'prog'], ['eBPF y el kernel', 'net'], ['Modelado de amenazas', 'sec'], ['Pruebas basadas en propiedades', 'qa']]]
+      ]
+    };
+    const st = this.state || {};
+    const lv = st.lv || 'senior', done = st.done || {};
+    const totalOf = (id) => R[id].reduce((s, g) => s + g[2].length, 0);
+    const seenOf = (id) => R[id].reduce((s, g) => s + g[2].filter((c) => done[c[0]]).length, 0);
+    const lby = {}; L.forEach((l, i) => { l.i = i; lby[l.id] = l; });
+    const cur = lby[lv];
+    const levels = L.map((l) => {
+      const on = l.id === lv;
+      return { n: l.i + 1, name: l.name, seen: seenOf(l.id), total: totalOf(l.id), on, bg: on ? l.color : 'var(--k-fbf6ee)', fg: on ? 'var(--k-fbf6ee)' : 'var(--k-1d1b18)', bd: on ? 'var(--k-1d1b18)' : 'var(--k-ddd3c5)', sh: on ? '1.5px 2.5px 0 var(--k-1d1b18)' : 'none', pick: () => this.setState({ lv: l.id }) };
+    });
+    const rows = [];
+    R[lv].forEach((g, gi) => {
+      rows.push({ isStage: true, isItem: false, n: gi + 1, title: g[0], desc: g[1], color: cur.color, lt: '17px', lb: '0', pb: 14 });
+      g[2].forEach((c, ci) => {
+        const d = !!done[c[0]];
+        rows.push({
+          isStage: false, isItem: true, title: c[0], area: AR[c[1]].toUpperCase(), done: d,
+          cbg: d ? cur.color : 'var(--k-fbf6ee)', dot: d ? cur.color : 'var(--k-f4ebe0)', fg: d ? 'var(--k-5c554a)' : 'var(--k-1d1b18)',
+          aria: (d ? 'Desmarcar ' : 'Marcar como visto: ') + c[0], lt: '0', lb: '0', pb: 8,
+          toggle: () => { const nd = Object.assign({}, this.state && this.state.done); nd[c[0]] = !nd[c[0]]; this.setState({ done: nd }); }
+        });
+      });
+    });
+    rows[rows.length - 1].lb = 'calc(100% - 33px)'; rows[rows.length - 1].pb = 0;
+    const tot = totalOf(lv), seen = seenOf(lv);
+    const nxt = L[cur.i + 1];
+    return {
+      levels, rows, outcomes: cur.out.map((t) => ({ t })),
+      sum: { color: cur.color, upper: cur.name.toUpperCase(), desc: cur.desc, seen, total: tot, pct: tot ? Math.round((seen / tot) * 100) : 0 },
+      hasNext: !!nxt, nextName: nxt ? nxt.name : '', goNext: () => { if (nxt) this.setState({ lv: nxt.id }); }
+    };
+  }
+
+  themeVals() {
+    const st = this.state || {};
+    const dark = st.dark !== undefined ? !!st.dark : !!(this.props && this.props.dark);
+    return { theme: dark ? 'dark' : 'light', isDark: dark, isLight: !dark, themeLabel: dark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro', toggleTheme: () => this.setState({ dark: !dark }) };
+  }
+  renderVals() { return Object.assign(this.baseVals(), this.themeVals()); }
+}
+</script>
+</body>
+</html>

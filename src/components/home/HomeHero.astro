@@ -1,0 +1,100 @@
+---
+import { getDiagram } from '../../lib/diagram/registry';
+import { FEATURED_CONCEPT_SLUG } from '../../lib/featured';
+import HeroDiagram from '../diagram/HeroDiagram';
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="copy">
+    <p class="eyebrow">Aprende programación con animaciones</p>
+    <h1 id="hero-title">Cada concepto de programación, paso a paso.</h1>
+    <p class="lead">
+      Diagramas animados que recorres a tu ritmo, ordenados por seniority: de trainee a master.
+    </p>
+    <div class="actions">
+      <a class="primary" href="#niveles">Elige tu nivel</a>
+      <a href={`/conceptos/${FEATURED_CONCEPT_SLUG}`}>Ver un ejemplo</a>
+    </div>
+  </div>
+  <div class="visual">
+    <HeroDiagram client:idle definition={getDiagram('load-balancer-overview')} />
+  </div>
+</section>
+
+<style>
+  .hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 48px;
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: clamp(32px, 6vw, 72px) var(--page-gutter) clamp(40px, 5vw, 64px);
+  }
+
+  .copy,
+  .visual {
+    flex: 1 1 min(440px, 100%);
+    min-width: 0;
+  }
+
+  .copy {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .eyebrow {
+    color: var(--color-text-muted);
+    font: 500 12px var(--font-mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    margin: 0;
+    font: 500 clamp(38px, 9vw, 62px) / 1.04 var(--font-display);
+    letter-spacing: -0.02em;
+    /* A long word must not scroll the page sideways with wider text spacing. */
+    overflow-wrap: break-word;
+  }
+
+  .lead {
+    max-width: 520px;
+    color: var(--color-text-muted);
+    font-size: clamp(17px, 2.5vw, 19px);
+    line-height: 1.55;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .actions a {
+    display: flex;
+    align-items: center;
+    height: 48px;
+    padding: 0 24px;
+    border: 1px solid var(--color-ink);
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 500;
+    transition: transform 0.2s;
+  }
+
+  .actions a:hover {
+    transform: translateY(-1px);
+  }
+
+  .actions .primary {
+    background: var(--color-ink);
+    color: var(--color-bg);
+  }
+</style>

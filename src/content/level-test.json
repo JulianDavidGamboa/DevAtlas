@@ -1,0 +1,122 @@
+[
+  {
+    "id": "funciones",
+    "level": "trainee",
+    "area": "prog",
+    "order": 1,
+    "q": "¿Qué hace una función?",
+    "options": [
+      "Agrupa instrucciones reutilizables bajo un nombre",
+      "Guarda datos en disco",
+      "Conecta con internet"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "peticion-http",
+    "level": "trainee",
+    "area": "web",
+    "label": "Web",
+    "order": 2,
+    "q": "En una petición HTTP, ¿quién envía la petición?",
+    "options": ["El servidor", "El cliente", "La base de datos"],
+    "answer": 1
+  },
+  {
+    "id": "clave-primaria",
+    "level": "junior",
+    "area": "db",
+    "order": 3,
+    "q": "¿Para qué sirve una clave primaria?",
+    "options": [
+      "Cifrar la tabla",
+      "Identificar cada fila de forma única",
+      "Acelerar la red"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "contenedor",
+    "level": "junior",
+    "area": "devops",
+    "label": "DevOps",
+    "order": 4,
+    "q": "¿Qué es un contenedor?",
+    "options": [
+      "Un proceso aislado con sus dependencias empaquetadas",
+      "Una máquina virtual completa con su propio kernel",
+      "Un archivo de configuración"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "consulta-lenta",
+    "level": "semisenior",
+    "area": "db",
+    "order": 5,
+    "q": "Una consulta es lenta al filtrar por una columna. ¿Qué pruebas primero?",
+    "options": ["Añadir un índice en esa columna", "Duplicar la tabla", "Cambiar de lenguaje"],
+    "answer": 0
+  },
+  {
+    "id": "condicion-de-carrera",
+    "level": "semisenior",
+    "area": "prog",
+    "order": 6,
+    "q": "¿Qué es una condición de carrera?",
+    "options": [
+      "Un bucle que no termina",
+      "Un resultado que depende del orden en que se ejecutan hilos o procesos",
+      "Un error de sintaxis"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "ttl-de-cache",
+    "level": "senior",
+    "area": "arq",
+    "order": 7,
+    "q": "Una caché con TTL largo, ¿qué riesgo principal introduce?",
+    "options": [
+      "Servir datos desactualizados",
+      "Perder todas las peticiones",
+      "Cerrar las conexiones"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "teorema-cap",
+    "level": "senior",
+    "area": "dist",
+    "order": 8,
+    "q": "Según el teorema CAP, ante una partición de red debes elegir entre…",
+    "options": [
+      "Velocidad y coste",
+      "Consistencia y disponibilidad",
+      "Seguridad y simplicidad"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "consenso",
+    "level": "master",
+    "area": "dist",
+    "order": 9,
+    "q": "¿Qué garantiza un consenso como Raft?",
+    "options": [
+      "Que los nodos acuerden un mismo orden de operaciones aunque algunos fallen",
+      "Que nunca haya latencia",
+      "Que cada nodo guarde todos los datos"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "consumidor-idempotente",
+    "level": "master",
+    "area": "arq",
+    "order": 10,
+    "q": "Con entrega “al menos una vez”, ¿qué debe cumplir el consumidor?",
+    "options": ["Ser idempotente", "Ser más rápido que el productor", "Usar una sola instancia"],
+    "answer": 0
+  }
+]

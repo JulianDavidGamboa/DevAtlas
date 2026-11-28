@@ -1,0 +1,226 @@
+[
+  {
+    "term": "API",
+    "area": "web",
+    "level": "trainee",
+    "definition": "Contrato que define cómo un programa le pide cosas a otro.",
+    "concept": null
+  },
+  {
+    "term": "Balanceador de carga",
+    "area": "arq",
+    "level": "senior",
+    "definition": "Componente que reparte las peticiones entrantes entre varios servidores.",
+    "concept": "Balanceo de carga"
+  },
+  {
+    "term": "Caché",
+    "area": "arq",
+    "level": "semisenior",
+    "definition": "Copia temporal de datos costosos de obtener, guardada cerca de quien los usa.",
+    "concept": "Caché"
+  },
+  {
+    "term": "CDN",
+    "area": "net",
+    "level": "semisenior",
+    "definition": "Red de servidores distribuidos que entrega el contenido desde el punto más cercano al usuario.",
+    "concept": "Proxy inverso y CDN"
+  },
+  {
+    "term": "Clave primaria",
+    "area": "db",
+    "level": "trainee",
+    "definition": "Columna, o conjunto de columnas, que identifica de forma única cada fila de una tabla.",
+    "concept": "Tablas, filas y claves"
+  },
+  {
+    "term": "Contenedor",
+    "area": "devops",
+    "level": "junior",
+    "definition": "Proceso aislado que empaqueta una aplicación junto con sus dependencias.",
+    "concept": "Docker: imágenes y contenedores"
+  },
+  {
+    "term": "CRDT",
+    "area": "dist",
+    "level": "master",
+    "definition": "Estructura de datos replicada que se fusiona sin conflictos y sin coordinación central.",
+    "concept": "CRDTs"
+  },
+  {
+    "term": "Deadlock",
+    "area": "prog",
+    "level": "semisenior",
+    "definition": "Situación en la que dos o más hilos se esperan mutuamente y ninguno puede avanzar.",
+    "concept": "Concurrencia: hilos y locks"
+  },
+  {
+    "term": "DNS",
+    "area": "net",
+    "level": "junior",
+    "definition": "Sistema que traduce nombres de dominio en direcciones IP.",
+    "concept": "DNS: de nombre a IP"
+  },
+  {
+    "term": "Endpoint",
+    "area": "web",
+    "level": "junior",
+    "definition": "URL concreta de una API a la que se envían peticiones.",
+    "concept": "API REST"
+  },
+  {
+    "term": "Event loop",
+    "area": "prog",
+    "level": "semisenior",
+    "definition": "Bucle que atiende tareas asíncronas una a una dentro de un único hilo.",
+    "concept": "Event loop"
+  },
+  {
+    "term": "Failover",
+    "area": "arq",
+    "level": "master",
+    "definition": "Cambio automático a un sistema de respaldo cuando el principal falla.",
+    "concept": "Multi-región y failover"
+  },
+  {
+    "term": "Hash",
+    "area": "sec",
+    "level": "trainee",
+    "definition": "Huella de tamaño fijo que resulta de aplicar una función a unos datos.",
+    "concept": "Hash y contraseñas"
+  },
+  {
+    "term": "Health check",
+    "area": "arq",
+    "level": "senior",
+    "definition": "Comprobación periódica de que un servicio responde correctamente.",
+    "concept": "Balanceo de carga"
+  },
+  {
+    "term": "Idempotencia",
+    "area": "dist",
+    "level": "semisenior",
+    "definition": "Propiedad de una operación que da el mismo resultado aunque se repita.",
+    "concept": "Idempotencia y reintentos"
+  },
+  {
+    "term": "Índice",
+    "area": "db",
+    "level": "semisenior",
+    "definition": "Estructura auxiliar que acelera la búsqueda de filas en una tabla.",
+    "concept": "Índices en bases de datos"
+  },
+  {
+    "term": "JWT",
+    "area": "web",
+    "level": "junior",
+    "definition": "Token firmado que lleva información de identidad en formato JSON.",
+    "concept": "Cookies, sesiones y JWT"
+  },
+  {
+    "term": "Latencia",
+    "area": "net",
+    "level": "junior",
+    "definition": "Tiempo que tarda una petición en recibir su respuesta.",
+    "concept": null
+  },
+  {
+    "term": "Líder",
+    "area": "dist",
+    "level": "master",
+    "definition": "Nodo elegido para coordinar las escrituras dentro de un grupo de nodos.",
+    "concept": "Consenso: Raft"
+  },
+  {
+    "term": "Microservicio",
+    "area": "arq",
+    "level": "semisenior",
+    "definition": "Servicio pequeño e independiente que cubre una parte concreta del negocio.",
+    "concept": "Monolito vs microservicios"
+  },
+  {
+    "term": "Mock",
+    "area": "qa",
+    "level": "semisenior",
+    "definition": "Objeto de prueba que simula una dependencia real.",
+    "concept": "Pruebas de integración y mocks"
+  },
+  {
+    "term": "Observabilidad",
+    "area": "devops",
+    "level": "master",
+    "definition": "Capacidad de entender el estado interno de un sistema a partir de métricas, logs y trazas.",
+    "concept": "Observabilidad a escala"
+  },
+  {
+    "term": "Pod",
+    "area": "devops",
+    "level": "semisenior",
+    "definition": "Unidad mínima de despliegue en Kubernetes; agrupa uno o más contenedores.",
+    "concept": "Kubernetes: pods y servicios"
+  },
+  {
+    "term": "Proxy inverso",
+    "area": "net",
+    "level": "semisenior",
+    "definition": "Servidor que recibe peticiones en nombre de otros servidores y las reenvía.",
+    "concept": "Proxy inverso y CDN"
+  },
+  {
+    "term": "Quórum",
+    "area": "dist",
+    "level": "senior",
+    "definition": "Número mínimo de nodos que deben estar de acuerdo para que una operación sea válida.",
+    "concept": "Teorema CAP"
+  },
+  {
+    "term": "Rate limiting",
+    "area": "web",
+    "level": "senior",
+    "definition": "Límite de peticiones que un cliente puede hacer en un periodo de tiempo.",
+    "concept": null
+  },
+  {
+    "term": "Réplica",
+    "area": "db",
+    "level": "senior",
+    "definition": "Copia de una base de datos que se mantiene sincronizada con la original.",
+    "concept": "Replicación y réplicas de lectura"
+  },
+  {
+    "term": "Shard",
+    "area": "db",
+    "level": "senior",
+    "definition": "Fragmento de una base de datos que guarda solo una parte de los datos.",
+    "concept": "Sharding"
+  },
+  {
+    "term": "Token",
+    "area": "sec",
+    "level": "junior",
+    "definition": "Cadena de texto que representa una credencial o un permiso.",
+    "concept": "OAuth 2.0 y OpenID Connect"
+  },
+  {
+    "term": "Transacción",
+    "area": "db",
+    "level": "semisenior",
+    "definition": "Conjunto de operaciones que se ejecutan completas o no se ejecutan.",
+    "concept": "Transacciones y ACID"
+  },
+  {
+    "term": "Webhook",
+    "area": "web",
+    "level": "junior",
+    "definition": "Llamada HTTP que un servicio envía a otro cuando ocurre un evento.",
+    "concept": null
+  },
+  {
+    "term": "Zero trust",
+    "area": "sec",
+    "level": "senior",
+    "definition": "Modelo que no confía en ninguna petición solo por venir de la red interna.",
+    "concept": "Zero trust"
+  }
+]

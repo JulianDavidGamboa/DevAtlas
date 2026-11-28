@@ -1,0 +1,228 @@
+---
+// "Código real": one tab per language, highlighted while building the page.
+import { Code } from 'astro:components';
+import type { ConceptData } from '../../lib/content-schema';
+
+interface Props {
+  code: NonNullable<ConceptData['code']>;
+  intro?: string | undefined;
+}
+
+const LANGUAGES = [
+  { id: 'java', name: 'Java', grammar: 'java' },
+  { id: 'node', name: 'Node.js', grammar: 'javascript' },
+  { id: 'python', name: 'Python', grammar: 'python' },
+  { id: 'go', name: 'Go', grammar: 'go' },
+  { id: 'php', name: 'PHP', grammar: 'php' },
+] as const;
+
+const { code, intro } = Astro.props;
+const samples = LANGUAGES.flatMap((language) => {
+  const sample = code[language.id];
+
+  return sample ? [{ ...language, ...sample }] : [];
+});
+---
+
+<section class="samples" aria-labelledby="code-title" data-code-samples>
+  <div class="intro">
+    <h2 id="code-title">Código real</h2>
+    {intro && <p>{intro}</p>}
+  </div>
+  <div class="tabs" role="tablist" aria-label="Lenguaje" data-requires-js>
+    {
+      samples.map(({ id, name }, index) => (
+        <button
+          type="button"
+          role="tab"
+          id={`code-tab-${id}`}
+          aria-controls={`code-panel-${id}`}
+          aria-selected={index === 0 ? 'true' : 'false'}
+          tabindex={index === 0 ? 0 : -1}
+        >
+          {name}
+        </button>
+      ))
+    }
+  </div>
+  {
+    samples.map(({ id, name, grammar, file, note, code: source }, index) => (
+      <div
+        class="sample"
+        role="tabpanel"
+        id={`code-panel-${id}`}
+        aria-labelledby={`code-tab-${id}`}
+        hidden={index > 0}
+        data-code-panel
+      >
+        <div class="frame">
+          <div class="bar">
+            <span data-file>{file}</span>
+            <button type="button" data-copy data-requires-js>
+              Copiar código
+            </button>
+          </div>
+          <Code code={source} lang={grammar} theme="css-variables" aria-label={`Código en ${name}`} />
+        </div>
+        <p data-note>{note}</p>
+      </div>
+    ))
+  }
+  <span class="visually-hidden" role="status" data-copy-status></span>
+</section>
+
+<script>
+  import { bindCopyButton } from '../../lib/copy-button';
+  import { bindTabs } from '../../lib/tabs';
+
+  for (const section of document.querySelectorAll('[data-code-samples]')) {
+    bindTabs(section);
+    const status = section.querySelector<HTMLElement>('[data-copy-status]')!;
+
+    for (const panel of section.querySelectorAll('[data-code-panel]')) {
+      bindCopyButton({
+        button: panel.querySelector<HTMLElement>('[data-copy]')!,
+        status,
+        getText: () => panel.querySelector('pre code')?.textContent ?? '',
+        getClipboard: () => navigator.clipboard,
+      });
+    }
+  }
+</script>
+
+<style>
+  .samples {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: clamp(16px, 3vw, 24px);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-surface-alt);
+    box-shadow: var(--shadow-panel);
+    /* Highlighted code is most of the page's elements: lay it out when needed. */
+    content-visibility: auto;
+    contain-intrinsic-size: auto 800px;
+  }
+
+  .intro {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  h2,
+  p {
+    margin: 0;
+  }
+
+  h2 {
+    font: 500 26px var(--font-display);
+  }
+
+  p {
+    max-width: 680px;
+    color: var(--color-text-muted);
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  [role='tab'] {
+    min-height: var(--target-size);
+    min-width: var(--target-size);
+    padding: 0 18px;
+    border: 1.5px solid var(--color-border-key);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--color-ink);
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  [role='tab']:hover {
+    border-color: var(--color-ink);
+  }
+
+  [role='tab'][aria-selected='true'] {
+    border-color: var(--color-ink);
+    background: var(--color-ink);
+    color: var(--color-bg);
+  }
+
+  .sample {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .sample[hidden] {
+    display: none;
+  }
+
+  .frame {
+    overflow: hidden;
+    border: 1px solid var(--color-code-border);
+    border-radius: 14px;
+    background: var(--color-code-bg);
+    color: var(--color-code-text);
+  }
+
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 8px 8px 20px;
+    border-bottom: 1px solid var(--color-code-border);
+  }
+
+  .bar span {
+    color: var(--color-code-muted);
+    font: 500 12px var(--font-mono);
+  }
+
+  .bar button {
+    min-height: var(--target-size);
+    min-width: 136px;
+    padding: 0 16px;
+    border: 1px solid var(--color-code-control-border);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--color-code-text);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .bar button:hover {
+    border-color: var(--color-code-text);
+  }
+
+  .frame :focus-visible {
+    outline-color: var(--color-code-text);
+  }
+
+  .frame :global(pre) {
+    max-height: 560px;
+    margin: 0;
+    padding: 18px 20px;
+    overflow: auto;
+    font: 400 13px/1.7 var(--font-mono);
+    tab-size: 4;
+  }
+
+  .frame :global(pre:focus-visible) {
+    outline-offset: -3px;
+  }
+
+  .frame :global(code) {
+    font: inherit;
+  }
+</style>

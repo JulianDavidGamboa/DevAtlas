@@ -1,0 +1,570 @@
+---
+title: "Balanceo de carga"
+slug: balanceo-de-carga
+area: arq
+level: senior
+summary: "Repartir peticiones entre servidores para escalar y tolerar fallos."
+lead: "Un balanceador reparte las peticiones entre varios servidores para que ninguno se sature y el sistema siga respondiendo si uno cae."
+thumbnail: flow
+order: 260
+diagram: load-balancer
+algorithms: [round-robin, least-connections, ip-hash]
+steps:
+  - title: "Un solo servidor"
+    text: "Todo el tráfico llega a una única máquina. Cuando se satura, empieza a rechazar peticiones: cada ✕ es una petición perdida."
+    watch: "El brillo rojo del servidor y las ✕ rojas al final del enlace."
+    delta: "1 servidor · errores 17%"
+  - title: "Aparece el balanceador"
+    text: "Los clientes ya no hablan con el servidor: hablan con el balanceador, que es la nueva puerta de entrada."
+    watch: "Los paquetes hacen una parada breve en el balanceador antes de seguir."
+    delta: "+ balanceador · sigue 1 servidor"
+  - title: "Más servidores"
+    text: "Se añaden dos servidores. El balanceador reparte las peticiones y la carga por máquina baja."
+    watch: "Las ✕ desaparecen y los paquetes se reparten entre tres rutas."
+    delta: "+ 2 servidores · errores 17% → 0.2%"
+  - title: "Elegir el algoritmo"
+    text: "Round robin: cada petición va al siguiente servidor de la rotación, sin mirar su carga."
+    watch: "Los paquetes visitan a los servidores en orden, uno tras otro. El servidor 3, más lento, acumula conexiones activas."
+    delta: "latencia p95 según el algoritmo elegido"
+    byAlgorithm:
+      least-connections:
+        text: "Menos conexiones: el balanceador prefiere al servidor con menos conexiones activas en ese momento. Si empatan, elige el primero de la lista."
+        watch: "El servidor 3, más lento, recibe menos peticiones y sus conexiones activas no se acumulan."
+      ip-hash:
+        text: "Hash de IP: cada cliente cae en el mismo servidor mientras no cambie el conjunto de servidores sanos. Es útil para sesiones, pero reparte peor si unos clientes son muy activos."
+        watch: "Cada letra es un cliente: sus peticiones van al mismo servidor. A es el más activo, así que el servidor 1 recibe más tráfico."
+  - title: "Un servidor cae"
+    text: "El servidor 2 deja de responder. Hasta que el health check lo detecta, algunas peticiones fallan; después el balanceador deja de enviarle tráfico."
+    watch: "Las ✕ hacia el servidor 2 aparecen un instante y luego el enlace se corta."
+    delta: "servidor 2 caído · 2 de 3 sanos"
+    byAlgorithm:
+      ip-hash:
+        text: "El servidor 2 deja de responder. Hasta que el health check lo detecta, algunas peticiones fallan; después el balanceador deja de enviarle tráfico. Con este hash (el resto entre los servidores sanos), varios clientes cambian de servidor, también algunos que no estaban en el que cayó."
+        watch: "Las ✕ hacia el servidor 2 aparecen un instante y luego el enlace se corta. Después del corte, las letras B, D, E y F cambian de servidor."
+examples:
+  - algorithm: round-robin
+    lang: nginx
+    code: |-
+      upstream api {
+        # round robin (por defecto)
+        server 10.0.0.1:8080;
+        server 10.0.0.2:8080;
+        server 10.0.0.3:8080;
+      }
+  - algorithm: least-connections
+    lang: nginx
+    code: |-
+      upstream api {
+        least_conn;
+        server 10.0.0.1:8080;
+        server 10.0.0.2:8080;
+        server 10.0.0.3:8080;
+      }
+  - algorithm: ip-hash
+    lang: nginx
+    code: |-
+      upstream api {
+        ip_hash;
+        server 10.0.0.1:8080;
+        server 10.0.0.2:8080;
+        server 10.0.0.3:8080;
+      }
+senior:
+  - "Elegir el algoritmo según el tipo de carga, no por costumbre."
+  - "Definir health checks y qué pasa cuando un servidor deja de responder."
+  - "Decidir entre sesiones pegajosas y servidores sin estado."
+path:
+  - http-peticion-y-respuesta
+  - cache
+  - balanceo-de-carga
+  - circuit-breaker
+  - multi-region-y-failover
+quiz:
+  - q: "¿Qué hace un balanceador de carga?"
+    options:
+      - "Guarda copias de los datos en varios servidores"
+      - "Reparte las peticiones entre varios servidores"
+      - "Cifra la comunicación entre cliente y servidor"
+      - "Compila el código antes de desplegarlo"
+    answer: 1
+    explain: "Es la puerta de entrada: recibe las peticiones y decide a qué servidor enviar cada una."
+  - q: "Un servidor acumula muchas más peticiones en curso que los demás. ¿Qué algoritmo lo tiene en cuenta?"
+    options:
+      - "Round robin"
+      - "Hash de IP"
+      - "Menos conexiones"
+      - "Elegir uno al azar"
+    answer: 2
+    explain: "Menos conexiones cuenta las peticiones en curso de cada servidor y elige el que tiene menos; es una pista de lo ocupado que está, pero no mide su carga real. Round robin y hash no miran ese dato."
+  - q: "¿Para qué sirve un health check?"
+    options:
+      - "Medir cuánto cuesta cada servidor"
+      - "Reiniciar la base de datos cada hora"
+      - "Comprimir las respuestas"
+      - "Detectar servidores caídos para dejar de enviarles tráfico"
+    answer: 3
+    explain: "Sin health checks, el balanceador seguiría enviando peticiones a un servidor que ya no responde."
+  - q: "¿Qué riesgo introduce el propio balanceador?"
+    options:
+      - "Se vuelve un punto único de fallo si no se replica"
+      - "Hace que los servidores pierdan sus datos"
+      - "Impide usar HTTPS"
+      - "Obliga a usar una sola base de datos"
+    answer: 0
+    explain: "Por eso en producción se ponen varios balanceadores o se usa uno gestionado y redundante."
+quizResult:
+  perfect: "Dominas el balanceo de carga. Puedes pasar a la ruta Senior."
+  good: "Muy bien. Repasa el paso donde fallaste y vuelve a intentarlo."
+  retry: "Vuelve a recorrer los pasos del diagrama y prueba otra vez."
+codeIntro: "El mismo balanceador en cinco lenguajes: los tres algoritmos del diagrama, health check y un uso mínimo."
+code:
+  java:
+    file: "LoadBalancer.java"
+    note: "Java 17+. Solo usa la librería estándar. Los contadores son atómicos porque cada petición corre en su propio hilo; en menos conexiones, elegir y sumar van juntos en un método synchronized."
+    code: |-
+      import java.net.URI;
+      import java.net.http.*;
+      import java.time.Duration;
+      import java.util.*;
+      import java.util.concurrent.atomic.*;
+
+      public class LoadBalancer {
+
+          record Server(String url, AtomicInteger active, AtomicBoolean healthy) {
+              Server(String url) { this(url, new AtomicInteger(), new AtomicBoolean(true)); }
+          }
+
+          private final List<Server> servers;
+          private final AtomicInteger next = new AtomicInteger();
+          private final HttpClient http = HttpClient.newBuilder()
+                  .connectTimeout(Duration.ofSeconds(1)).build();
+
+          public LoadBalancer(List<String> urls) {
+              this.servers = urls.stream().map(Server::new).toList();
+          }
+
+          private List<Server> alive() {
+              var alive = servers.stream().filter(s -> s.healthy().get()).toList();
+              if (alive.isEmpty()) throw new IllegalStateException("sin servidores sanos");
+              return alive;
+          }
+
+          // Round robin: uno detrás de otro, en orden
+          public Server roundRobin() {
+              var alive = alive();
+              return alive.get(Math.floorMod(next.getAndIncrement(), alive.size()));
+          }
+
+          // Menos conexiones: el que tenga menos peticiones en curso. Elige y suma la
+          // nueva en el mismo paso (synchronized), para que dos hilos no decidan con
+          // el mismo dato. Quien lo llama resta al terminar, como hace handle().
+          public synchronized Server leastConnections() {
+              var best = alive().stream()
+                      .min(Comparator.comparingInt(s -> s.active().get())).orElseThrow();
+              best.active().incrementAndGet();
+              return best;
+          }
+
+          // Hash de IP: cada cliente cae en el mismo servidor
+          // mientras no cambie la lista de servidores sanos
+          public Server ipHash(String clientIp) {
+              var alive = alive();
+              return alive.get(Math.floorMod(clientIp.hashCode(), alive.size()));
+          }
+
+          // Health check: llamar cada pocos segundos (por ejemplo con un ScheduledExecutorService)
+          public void checkHealth() {
+              for (var s : servers) {
+                  try {
+                      var req = HttpRequest.newBuilder(URI.create(s.url() + "/health"))
+                              .timeout(Duration.ofSeconds(1)).build();
+                      s.healthy().set(http.send(req, HttpResponse.BodyHandlers.discarding()).statusCode() == 200);
+                  } catch (Exception e) {
+                      s.healthy().set(false);
+                  }
+              }
+          }
+
+          // Uso: la conexión cuenta mientras dura la petición
+          public <T> T handle(java.util.function.Function<Server, T> call) {
+              var s = leastConnections();
+              try { return call.apply(s); }
+              finally { s.active().decrementAndGet(); }
+          }
+      }
+  node:
+    file: "load-balancer.js"
+    note: "Node 18+ (usa fetch y AbortSignal.timeout). Node es de un solo hilo, así que los contadores no necesitan bloqueos."
+    code: |-
+      const http = require('node:http');
+
+      class LoadBalancer {
+        constructor(urls) {
+          this.servers = urls.map((url) => ({ url, active: 0, healthy: true }));
+          this.i = 0;
+        }
+
+        alive() {
+          const alive = this.servers.filter((s) => s.healthy);
+          if (!alive.length) throw new Error('sin servidores sanos');
+          return alive;
+        }
+
+        // Round robin: uno detrás de otro, en orden
+        roundRobin() {
+          const alive = this.alive();
+          return alive[this.i++ % alive.length];
+        }
+
+        // Menos conexiones: el que tenga menos peticiones en curso
+        leastConnections() {
+          return this.alive().reduce((a, b) => (b.active < a.active ? b : a));
+        }
+
+        // Hash de IP: cada cliente cae en el mismo servidor
+        // mientras no cambie la lista de servidores sanos
+        ipHash(ip) {
+          const alive = this.alive();
+          let h = 0;
+          for (const c of ip) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+          return alive[h % alive.length];
+        }
+
+        // Health check: se llama cada pocos segundos
+        async checkHealth() {
+          await Promise.all(this.servers.map(async (s) => {
+            try {
+              const r = await fetch(s.url + '/health', { signal: AbortSignal.timeout(1000) });
+              s.healthy = r.ok;
+            } catch {
+              s.healthy = false;
+            }
+          }));
+        }
+      }
+
+      // Proxy mínimo que usa el balanceador
+      const lb = new LoadBalancer(['http://localhost:3001', 'http://localhost:3002']);
+      setInterval(() => lb.checkHealth(), 5000);
+
+      http.createServer((req, res) => {
+        let s;
+        try { s = lb.leastConnections(); }
+        catch { res.writeHead(503).end('sin servidores sanos'); return; }
+
+        s.active++;
+        res.on('close', () => { s.active--; });
+
+        const up = http.request(s.url + req.url, { method: req.method, headers: req.headers }, (r) => {
+          res.writeHead(r.statusCode, r.headers);
+          r.pipe(res);
+        });
+        up.on('error', () => { s.healthy = false; if (!res.headersSent) res.writeHead(502).end(); });
+        req.pipe(up);
+      }).listen(8080);
+  python:
+    file: "load_balancer.py"
+    note: "Python 3.9+. Solo librería estándar. El candado protege los contadores cuando hay varios hilos."
+    code: |-
+      import itertools
+      import threading
+      import urllib.request
+      import zlib
+
+
+      class Server:
+          def __init__(self, url):
+              self.url = url
+              self.active = 0          # peticiones en curso
+              self.healthy = True
+
+
+      class LoadBalancer:
+          def __init__(self, urls):
+              self.servers = [Server(u) for u in urls]
+              self._counter = itertools.count()
+              self._lock = threading.Lock()
+
+          def _alive(self):
+              alive = [s for s in self.servers if s.healthy]
+              if not alive:
+                  raise RuntimeError("sin servidores sanos")
+              return alive
+
+          # Round robin: uno detrás de otro, en orden
+          def round_robin(self):
+              alive = self._alive()
+              with self._lock:
+                  n = next(self._counter)
+              return alive[n % len(alive)]
+
+          # Menos conexiones: el que tenga menos peticiones en curso
+          def least_connections(self):
+              return min(self._alive(), key=lambda s: s.active)
+
+          # Hash de IP: cada cliente cae en el mismo servidor
+          # mientras no cambie la lista de servidores sanos
+          def ip_hash(self, client_ip):
+              alive = self._alive()
+              return alive[zlib.crc32(client_ip.encode()) % len(alive)]
+
+          # Health check: llamar cada pocos segundos (por ejemplo con threading.Timer)
+          def check_health(self):
+              for s in self.servers:
+                  try:
+                      with urllib.request.urlopen(s.url + "/health", timeout=1) as r:
+                          s.healthy = r.status == 200
+                  except Exception:  # sin respuesta, error HTTP o respuesta mal formada
+                      s.healthy = False
+
+          # Contar la conexión mientras dura la petición. Elegir y sumar van juntos
+          # bajo el candado porque "+=" no es atómico entre hilos.
+          def handle(self, request_fn):
+              with self._lock:
+                  s = self.least_connections()
+                  s.active += 1
+              try:
+                  return request_fn(s.url)
+              finally:
+                  with self._lock:
+                      s.active -= 1
+
+
+      # Uso: la función recibe la URL del servidor elegido
+      lb = LoadBalancer(["http://localhost:3001", "http://localhost:3002"])
+      chosen = lb.handle(lambda url: url)  # aquí iría la llamada HTTP real
+  go:
+    file: "main.go"
+    note: "Go 1.19+. Usa la librería estándar, incluido el proxy inverso. Los contadores son atómicos porque cada petición corre en su propia goroutine; en menos conexiones, un candado hace que elegir y sumar vayan juntos."
+    code: |-
+      package main
+
+      import (
+      	"errors"
+      	"hash/crc32"
+      	"log"
+      	"net/http"
+      	"net/http/httputil"
+      	"net/url"
+      	"sync"
+      	"sync/atomic"
+      	"time"
+      )
+
+      type Server struct {
+      	URL     string
+      	Active  atomic.Int64
+      	Healthy atomic.Bool
+      }
+
+      type LoadBalancer struct {
+      	servers []*Server
+      	next    atomic.Uint64
+      	mu      sync.Mutex // elegir por conexiones y sumar la nueva, juntos
+      }
+
+      var ErrNoHealthy = errors.New("sin servidores sanos")
+
+      func NewLoadBalancer(urls ...string) *LoadBalancer {
+      	lb := &LoadBalancer{}
+      	for _, u := range urls {
+      		s := &Server{URL: u}
+      		s.Healthy.Store(true)
+      		lb.servers = append(lb.servers, s)
+      	}
+      	return lb
+      }
+
+      func (lb *LoadBalancer) alive() []*Server {
+      	var out []*Server
+      	for _, s := range lb.servers {
+      		if s.Healthy.Load() {
+      			out = append(out, s)
+      		}
+      	}
+      	return out
+      }
+
+      // Round robin: uno detrás de otro, en orden
+      func (lb *LoadBalancer) RoundRobin() (*Server, error) {
+      	a := lb.alive()
+      	if len(a) == 0 {
+      		return nil, ErrNoHealthy
+      	}
+      	n := lb.next.Add(1) - 1
+      	return a[n%uint64(len(a))], nil
+      }
+
+      // Menos conexiones: el que tenga menos peticiones en curso. Elige y suma la
+      // nueva bajo el mismo candado, para que dos goroutines no decidan con el mismo
+      // dato. Quien lo llama resta al terminar: defer s.Active.Add(-1).
+      func (lb *LoadBalancer) LeastConnections() (*Server, error) {
+      	lb.mu.Lock()
+      	defer lb.mu.Unlock()
+      	a := lb.alive()
+      	if len(a) == 0 {
+      		return nil, ErrNoHealthy
+      	}
+      	best := a[0]
+      	for _, s := range a[1:] {
+      		if s.Active.Load() < best.Active.Load() {
+      			best = s
+      		}
+      	}
+      	best.Active.Add(1)
+      	return best, nil
+      }
+
+      // Hash de IP: cada cliente cae en el mismo servidor
+      // mientras no cambie la lista de servidores sanos
+      func (lb *LoadBalancer) IPHash(ip string) (*Server, error) {
+      	a := lb.alive()
+      	if len(a) == 0 {
+      		return nil, ErrNoHealthy
+      	}
+      	return a[crc32.ChecksumIEEE([]byte(ip))%uint32(len(a))], nil
+      }
+
+      // Health check: se llama cada pocos segundos
+      func (lb *LoadBalancer) CheckHealth() {
+      	client := http.Client{Timeout: time.Second}
+      	for _, s := range lb.servers {
+      		resp, err := client.Get(s.URL + "/health")
+      		ok := err == nil && resp.StatusCode == http.StatusOK
+      		if err == nil {
+      			resp.Body.Close()
+      		}
+      		s.Healthy.Store(ok)
+      	}
+      }
+
+      func main() {
+      	lb := NewLoadBalancer("http://localhost:3001", "http://localhost:3002")
+
+      	go func() {
+      		for range time.Tick(5 * time.Second) {
+      			lb.CheckHealth()
+      		}
+      	}()
+
+      	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+      		s, err := lb.LeastConnections()
+      		if err != nil {
+      			http.Error(w, err.Error(), http.StatusServiceUnavailable)
+      			return
+      		}
+      		defer s.Active.Add(-1)
+
+      		target, _ := url.Parse(s.URL)
+      		httputil.NewSingleHostReverseProxy(target).ServeHTTP(w, r)
+      	})
+      	log.Fatal(http.ListenAndServe(":8080", nil))
+      }
+  php:
+    file: "LoadBalancer.php"
+    note: "PHP 8.1+ con las extensiones APCu 5.1.19+ y cURL. PHP no conserva memoria entre peticiones, por eso el estado (contadores y servidores caídos) vive en APCu; en menos conexiones, un candado hace que elegir y sumar vayan juntos. Ese candado es de ejemplo: comprobar el dueño y soltar el candado no es atómico, así que solo vale si la sección dura mucho menos que su caducidad. Con varios servidores web usa Redis."
+    code: |-
+      <?php
+      declare(strict_types=1);
+
+      final class LoadBalancer
+      {
+          /** @param string[] $urls */
+          public function __construct(private array $urls)
+          {
+              apcu_add('lb:rr', 0);
+          }
+
+          /** @return string[] */
+          private function alive(): array
+          {
+              $alive = array_values(array_filter(
+                  $this->urls,
+                  fn (string $u) => !apcu_exists("lb:down:$u")
+              ));
+              if ($alive === []) {
+                  throw new RuntimeException('sin servidores sanos');
+              }
+              return $alive;
+          }
+
+          // Round robin: uno detrás de otro, en orden
+          public function roundRobin(): string
+          {
+              $alive = $this->alive();
+              return $alive[(apcu_inc('lb:rr') - 1) % count($alive)];
+          }
+
+          // Menos conexiones: el que tenga menos peticiones en curso. Elige y suma la
+          // nueva bajo un candado, para que dos procesos no decidan con el mismo dato.
+          // Quien lo llama resta al terminar, como hace handle().
+          public function leastConnections(): string
+          {
+              $token = $this->lock();
+              try {
+                  $alive = $this->alive();
+                  usort($alive, fn ($a, $b) => $this->active($a) <=> $this->active($b));
+                  apcu_add("lb:active:{$alive[0]}", 0);
+                  apcu_inc("lb:active:{$alive[0]}");
+                  return $alive[0];
+              } finally {
+                  // Si el candado caducó y ya es de otro proceso, no se toca.
+                  if (apcu_fetch('lb:lock') === $token) {
+                      apcu_delete('lb:lock');
+                  }
+              }
+          }
+
+          // Solo un proceso consigue añadir la clave, que caduca sola por si muere sin
+          // soltarla. La espera tiene límite: sin APCu activo, nunca se conseguiría.
+          private function lock(): int
+          {
+              $token = random_int(1, PHP_INT_MAX);
+              $deadline = microtime(true) + 3;
+              while (!apcu_add('lb:lock', $token, 1)) {
+                  if (microtime(true) >= $deadline) {
+                      throw new RuntimeException('sin candado: revisa que APCu esté activo');
+                  }
+                  usleep(50);
+              }
+              return $token;
+          }
+
+          // Hash de IP: cada cliente cae en el mismo servidor
+          // mientras no cambie la lista de servidores sanos
+          public function ipHash(string $clientIp): string
+          {
+              $alive = $this->alive();
+              return $alive[crc32($clientIp) % count($alive)];
+          }
+
+          // Contar la conexión mientras dura la petición
+          public function handle(callable $call): mixed
+          {
+              $url = $this->leastConnections();
+              try {
+                  return $call($url);
+              } finally {
+                  apcu_dec("lb:active:$url");
+              }
+          }
+
+          // Health check: llamar cada pocos segundos dentro del mismo PHP-FPM (por
+          // ejemplo, desde un endpoint interno). La consola no comparte la memoria APCu.
+          public function checkHealth(): void
+          {
+              foreach ($this->urls as $url) {
+                  $ch = curl_init("$url/health");
+                  curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 1]);
+                  curl_exec($ch);
+                  $ok = curl_getinfo($ch, CURLINFO_HTTP_CODE) === 200;
+                  $ok ? apcu_delete("lb:down:$url") : apcu_store("lb:down:$url", 1);
+              }
+          }
+
+          private function active(string $url): int
+          {
+              return (int) apcu_fetch("lb:active:$url");
+          }
+      }
+---

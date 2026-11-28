@@ -1,0 +1,43 @@
+---
+import ConceptExplorer from '../components/explorer/ConceptExplorer';
+import HomeHero from '../components/home/HomeHero.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { loadCatalog } from '../lib/load-catalog';
+import { SITE_DESCRIPTION, websiteStructuredData } from '../lib/seo';
+import explorerFallbackScript from '../scripts/explorer-fallback.js?raw';
+import filtersPendingScript from '../scripts/filters-pending.js?raw';
+
+const { areas, concepts } = await loadCatalog();
+const site = Astro.site ?? import.meta.env.SITE;
+---
+
+<BaseLayout
+  title="Dev Atlas — inicio"
+  description={SITE_DESCRIPTION}
+  structuredData={[websiteStructuredData(site, SITE_DESCRIPTION)]}
+>
+  <Fragment slot="head">
+    <script is:inline set:html={filtersPendingScript} />
+    <!-- Shows the whole catalog if the explorer cannot load. -->
+    <script is:inline set:html={explorerFallbackScript} />
+    <!-- Without scripting the filters cannot work: show the whole catalog. -->
+    <noscript>
+      <style is:inline>
+        [data-requires-js],
+        [data-explorer-controls],
+        [data-explorer-filtered] {
+          display: none !important;
+        }
+        [data-explorer-all],
+        [data-concept-item][hidden] {
+          display: flex !important;
+        }
+      </style>
+    </noscript>
+  </Fragment>
+
+  <HomeHero />
+  <section id="niveles" aria-label="Catálogo de conceptos">
+    <ConceptExplorer client:load areas={areas} concepts={concepts} />
+  </section>
+</BaseLayout>

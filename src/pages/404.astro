@@ -1,0 +1,74 @@
+---
+// Static hosts serve this file, 404.html, for any address that has no page.
+import PageIntro from '../components/PageIntro.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const destinations = [
+  { href: '/', label: 'Ver los conceptos' },
+  { href: '/rutas', label: 'Rutas por nivel' },
+  { href: '/glosario', label: 'Glosario' },
+  { href: '/buscar', label: 'Buscar' },
+];
+---
+
+<BaseLayout
+  title="Página no encontrada — Dev Atlas"
+  description="La dirección que abriste no existe en Dev Atlas."
+  noindex
+>
+  <PageIntro eyebrow="Error 404" title="Esta página no existe." maxWidth={820}>
+    Puede que el enlace esté mal escrito o que la página haya cambiado de dirección. Sigue desde
+    alguno de estos sitios.
+  </PageIntro>
+
+  <nav class="ways" aria-label="Para seguir">
+    <ul>
+      {
+        destinations.map(({ href, label }) => (
+          <li>
+            <a href={href}>{label}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</BaseLayout>
+
+<style>
+  .ways {
+    width: 100%;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 28px var(--page-gutter) 72px;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 24px;
+    border: 1px solid var(--color-ink);
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 500;
+    transition: transform 0.2s;
+  }
+
+  a:hover {
+    transform: translateY(-1px);
+  }
+
+  li:first-child a {
+    background: var(--color-ink);
+    color: var(--color-bg);
+  }
+</style>

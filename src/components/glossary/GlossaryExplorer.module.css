@@ -1,0 +1,293 @@
+.glossary {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 28px var(--page-gutter) 72px;
+  gap: 12px;
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 520px;
+  height: 48px;
+  padding: 0 18px;
+  border: 1px solid var(--color-border-control);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: text;
+}
+
+/* The ring surrounds the whole field, which is what looks like the input. */
+.search:focus-within {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+.search svg {
+  flex: none;
+}
+
+.search input {
+  flex: 1;
+  align-self: stretch;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--color-ink);
+  font: 400 16px var(--font-sans);
+}
+
+.search input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+.areas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.areas button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--target-size);
+  padding: 0 16px;
+  border: 1px solid var(--color-border-control);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-ink);
+  font-size: 14px;
+  font-weight: 500;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+}
+
+.areas button:hover {
+  border-color: var(--color-ink);
+}
+
+.areas button[aria-pressed='true'] {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-bg);
+}
+
+.count {
+  font: 500 11px var(--font-mono);
+  opacity: var(--opacity-counter-pill);
+}
+
+.letters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 6px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface-alt);
+}
+
+.letters a,
+.letters span {
+  display: grid;
+  place-items: center;
+  width: var(--target-size);
+  height: var(--target-size);
+  border-radius: 8px;
+  font: 700 14px var(--font-mono);
+}
+
+.letters a {
+  border: 1px solid var(--color-border-key);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.letters a:hover {
+  border-color: var(--color-ink);
+}
+
+/*
+ * Letters without terms. The design color is under 4.5:1, so muted text
+ * without a box tells them apart.
+ */
+.letters span {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.total {
+  margin: 0;
+  color: var(--color-text-muted);
+  font: 500 13px var(--font-mono);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  margin-top: 12px;
+  padding: clamp(20px, 5vw, 32px);
+  border: 1.5px dashed var(--color-border-key);
+  border-radius: 16px;
+  background: var(--color-surface-alt);
+}
+
+.empty h2 {
+  margin: 0;
+  font: 600 22px/1.25 var(--font-display);
+}
+
+.empty p {
+  max-width: 520px;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.empty button {
+  min-height: var(--target-size);
+  padding: 0 20px;
+  border: 1px solid var(--color-ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-ink);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.list {
+  margin: 0;
+}
+
+/* The first column holds the letter of the first term of each group. */
+.row {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  column-gap: 24px;
+  row-gap: 8px;
+  padding: 20px 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.row:first-child {
+  border-top: 0;
+}
+
+.row[data-letter]:not(:first-child) {
+  border-top: 1.5px solid var(--color-ink);
+}
+
+.row[data-letter]::before {
+  content: attr(data-letter);
+  /* Decorative where alternative text is supported: the index names it. */
+  content: attr(data-letter) / '';
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  color: var(--color-accent);
+  font: 500 40px/1 var(--font-display);
+}
+
+.row dt,
+.row dd {
+  grid-column: 2;
+  min-width: 0;
+  margin: 0;
+}
+
+.row dt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.name {
+  font: 600 24px/1.2 var(--font-display);
+}
+
+/* Marks the term the reader came for. */
+.name:focus,
+.name:target {
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+}
+
+.level {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--level-tint);
+  color: var(--level-color);
+  font: 600 10.5px/1 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.area {
+  color: var(--color-text-muted);
+  font: 500 12px var(--font-mono);
+}
+
+.definition {
+  max-width: 660px;
+  color: var(--color-text-body);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.row a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--target-size);
+  color: var(--color-accent);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.row a svg {
+  flex: none;
+}
+
+@media (max-width: 599px) {
+  .row {
+    grid-template-columns: 28px minmax(0, 1fr);
+    column-gap: 12px;
+  }
+
+  .row[data-letter]::before {
+    font-size: 28px;
+  }
+}
+
+@media (forced-colors: active) {
+  .areas button[aria-pressed='true'] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}

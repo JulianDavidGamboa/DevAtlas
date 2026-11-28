@@ -1,0 +1,225 @@
+.explorer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 40px;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 8px var(--page-gutter) 72px;
+}
+
+/* The URL asks for other filters than the static page shows. */
+:global(html[data-filters-pending]) .explorer {
+  visibility: hidden;
+}
+
+.results {
+  display: flex;
+  flex: 1 1 640px;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+/*
+ * The code of the explorer could not load (see scripts/explorer-fallback.js):
+ * the same view as without scripting, with the whole catalog.
+ */
+:global(html[data-explorer-failed]) .explorer {
+  visibility: visible;
+}
+
+:global(html[data-explorer-failed]) .explorer [data-explorer-controls],
+:global(html[data-explorer-failed]) .explorer [data-explorer-filtered] {
+  display: none !important;
+}
+
+:global(html[data-explorer-failed]) .explorer [data-explorer-all],
+:global(html[data-explorer-failed]) .explorer [data-concept-item][hidden] {
+  display: flex !important;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.motion {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--target-size);
+  padding: 0 16px;
+  border: 1px solid var(--color-border-control);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-ink);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.motion:hover {
+  border-color: var(--color-ink);
+}
+
+.motion svg {
+  flex: none;
+}
+
+/* Nothing moves for these readers, so there is nothing to pause. */
+@media (prefers-reduced-motion: reduce) {
+  .motion {
+    display: none;
+  }
+}
+
+.search {
+  display: flex;
+  flex: 0 1 420px;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  height: var(--target-size);
+  padding: 0 16px;
+  border: 1px solid var(--color-border-control);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: text;
+}
+
+/* The ring surrounds the whole field, which is what looks like the input. */
+.search:focus-within {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+.search svg {
+  flex: none;
+}
+
+.search input {
+  flex: 1;
+  align-self: stretch;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--color-ink);
+  font: 400 15px var(--font-sans);
+}
+
+.search input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.title {
+  margin: 0;
+  font: 500 clamp(28px, 6vw, 34px) / 1.1 var(--font-display);
+}
+
+.count {
+  margin: 0;
+  color: var(--color-text-muted);
+  font: 500 13px var(--font-mono);
+}
+
+.info {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  border: 1px solid var(--color-border-card);
+  border-radius: 12px;
+  background: var(--color-surface);
+}
+
+.marker {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.info p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.info strong {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: clamp(20px, 5vw, 32px);
+  border: 1.5px dashed var(--color-border-key);
+  border-radius: 16px;
+  background: var(--color-surface-alt);
+}
+
+.empty h3 {
+  margin: 0;
+  font: 600 22px/1.25 var(--font-display);
+}
+
+.empty p {
+  max-width: 520px;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.empty button {
+  min-height: var(--target-size);
+  padding: 0 20px;
+  border: 1px solid var(--color-ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-ink);
+  font-size: 15px;
+  font-weight: 500;
+  transition: transform 0.2s;
+}
+
+.empty button:hover {
+  transform: translateY(-1px);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Smaller text makes iOS zoom into a focused field. */
+@media (max-width: 819px) {
+  .search input {
+    font-size: 16px;
+  }
+}

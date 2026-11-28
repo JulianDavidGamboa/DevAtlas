@@ -1,0 +1,443 @@
+[
+  {
+    "area": "prog",
+    "level": "trainee",
+    "diagram": "flow",
+    "title": "Variables y tipos de datos",
+    "summary": "Cajas con nombre donde guardas valores, y qué puede entrar en cada una."
+  },
+  {
+    "area": "prog",
+    "level": "trainee",
+    "diagram": "loop",
+    "title": "Condicionales y bucles",
+    "summary": "Cómo un programa decide qué hacer y repite tareas sin copiar código."
+  },
+  {
+    "area": "prog",
+    "level": "junior",
+    "diagram": "loop",
+    "title": "Recursión",
+    "summary": "Una función que se llama a sí misma, y cómo evitar que no termine."
+  },
+  {
+    "area": "prog",
+    "level": "junior",
+    "diagram": "bars",
+    "title": "Programación orientada a objetos",
+    "summary": "Clases, objetos y herencia para modelar cosas del mundo real."
+  },
+  {
+    "area": "prog",
+    "level": "semisenior",
+    "diagram": "loop",
+    "title": "Event loop",
+    "summary": "Cómo un hilo atiende miles de tareas asíncronas sin bloquearse."
+  },
+  {
+    "area": "prog",
+    "level": "semisenior",
+    "diagram": "flow",
+    "title": "Concurrencia: hilos y locks",
+    "summary": "Qué pasa cuando dos hilos tocan el mismo dato a la vez."
+  },
+  {
+    "area": "prog",
+    "level": "senior",
+    "diagram": "flow",
+    "title": "Patrones de diseño",
+    "summary": "Soluciones probadas a problemas de estructura que se repiten."
+  },
+  {
+    "area": "prog",
+    "level": "master",
+    "diagram": "loop",
+    "title": "Compiladores: del código al ejecutable",
+    "summary": "Análisis, optimización y generación de código paso a paso."
+  },
+  {
+    "area": "web",
+    "level": "trainee",
+    "diagram": "flow",
+    "title": "HTTP: petición y respuesta",
+    "summary": "La conversación entre un navegador y un servidor, mensaje a mensaje."
+  },
+  {
+    "area": "web",
+    "level": "junior",
+    "diagram": "flow",
+    "title": "API REST",
+    "summary": "Recursos, verbos HTTP y códigos de estado para diseñar endpoints claros."
+  },
+  {
+    "area": "web",
+    "level": "junior",
+    "diagram": "flow",
+    "title": "Cookies, sesiones y JWT",
+    "summary": "Cómo un servidor recuerda quién eres entre una petición y otra."
+  },
+  {
+    "area": "web",
+    "level": "semisenior",
+    "diagram": "flow",
+    "title": "CORS y el navegador",
+    "summary": "Por qué el navegador bloquea ciertas peticiones y cómo permitirlas."
+  },
+  {
+    "area": "web",
+    "level": "senior",
+    "diagram": "flow",
+    "title": "WebSockets y tiempo real",
+    "summary": "Conexiones que siguen abiertas para enviar datos en ambos sentidos."
+  },
+  {
+    "area": "web",
+    "level": "master",
+    "diagram": "flow",
+    "title": "HTTP/3 y QUIC",
+    "summary": "Por qué el transporte pasó de TCP a UDP y qué cambia."
+  },
+  {
+    "area": "db",
+    "level": "trainee",
+    "diagram": "bars",
+    "title": "Tablas, filas y claves",
+    "summary": "Cómo se organiza la información en una base de datos relacional."
+  },
+  {
+    "area": "db",
+    "level": "junior",
+    "diagram": "bars",
+    "title": "SQL: JOINs",
+    "summary": "Cómo combinar tablas relacionadas y qué filas quedan fuera."
+  },
+  {
+    "area": "db",
+    "level": "semisenior",
+    "diagram": "bars",
+    "title": "Índices en bases de datos",
+    "summary": "Por qué una consulta pasa de recorrer todo a encontrar al instante."
+  },
+  {
+    "area": "db",
+    "level": "semisenior",
+    "diagram": "loop",
+    "title": "Transacciones y ACID",
+    "summary": "Todo o nada: cómo se protegen varios cambios que van juntos."
+  },
+  {
+    "area": "db",
+    "level": "senior",
+    "diagram": "bars",
+    "title": "Sharding",
+    "summary": "Partir una base de datos en fragmentos para crecer más allá de un nodo."
+  },
+  {
+    "area": "db",
+    "level": "senior",
+    "diagram": "flow",
+    "title": "Replicación y réplicas de lectura",
+    "summary": "Copias de los datos para leer más rápido y sobrevivir a fallos."
+  },
+  {
+    "area": "db",
+    "level": "master",
+    "diagram": "bars",
+    "title": "El optimizador de consultas",
+    "summary": "Cómo se elige un plan de ejecución entre muchos posibles."
+  },
+  {
+    "area": "arq",
+    "level": "trainee",
+    "diagram": "flow",
+    "title": "Cliente–servidor",
+    "summary": "Quién pide, quién responde y por qué se separan."
+  },
+  {
+    "area": "arq",
+    "level": "semisenior",
+    "diagram": "flow",
+    "title": "Caché",
+    "summary": "Guardar respuestas costosas cerca de quien las pide, y cuándo invalidarlas."
+  },
+  {
+    "area": "arq",
+    "level": "semisenior",
+    "diagram": "flow",
+    "title": "Arquitectura hexagonal",
+    "summary": "Aislar la lógica de negocio de bases de datos, colas y APIs externas."
+  },
+  {
+    "area": "arq",
+    "level": "semisenior",
+    "diagram": "bars",
+    "title": "Monolito vs microservicios",
+    "summary": "Qué se gana y qué se paga al dividir un sistema en servicios."
+  },
+  {
+    "area": "arq",
+    "level": "senior",
+    "diagram": "flow",
+    "title": "Balanceo de carga",
+    "summary": "Repartir peticiones entre servidores para escalar y tolerar fallos."
+  },
+  {
+    "area": "arq",
+    "level": "senior",
+    "diagram": "flow",
+    "title": "Colas y mensajería",
+    "summary": "Desacoplar productores y consumidores con mensajes asíncronos."
+  },
+  {
+    "area": "arq",
+    "level": "senior",
+    "diagram": "flow",
+    "title": "Circuit breaker",
+    "summary": "Cortar llamadas a un servicio caído para que el fallo no se propague."
+  },
+  {
+    "area": "arq",
+    "level": "master",
+    "diagram": "flow",
+    "title": "Multi-región y failover",
+    "summary": "Diseñar para que una región entera pueda caer sin que el usuario lo note."
+  },
+  {
+    "area": "arq",
+    "level": "master",
+    "diagram": "loop",
+    "title": "Event sourcing y CQRS",
+    "summary": "Guardar los hechos en vez del estado, y separar lecturas de escrituras."
+  },
+  {
+    "area": "devops",
+    "level": "trainee",
+    "diagram": "bars",
+    "title": "Git: commits y ramas",
+    "summary": "Guarda versiones de tu código y trabaja en paralelo sin pisarte."
+  },
+  {
+    "area": "devops",
+    "level": "junior",
+    "diagram": "bars",
+    "title": "Docker: imágenes y contenedores",
+    "summary": "Empaquetar una aplicación con todo lo que necesita para correr."
+  },
+  {
+    "area": "devops",
+    "level": "semisenior",
+    "diagram": "loop",
+    "title": "CI/CD",
+    "summary": "Del commit al despliegue: el camino automático que valida tu código."
+  },
+  {
+    "area": "devops",
+    "level": "semisenior",
+    "diagram": "bars",
+    "title": "Kubernetes: pods y servicios",
+    "summary": "Cómo se orquestan contenedores y se exponen a otros servicios."
+  },
+  {
+    "area": "devops",
+    "level": "senior",
+    "diagram": "bars",
+    "title": "Autoescalado",
+    "summary": "Añadir y quitar servidores según la demanda real."
+  },
+  {
+    "area": "devops",
+    "level": "senior",
+    "diagram": "loop",
+    "title": "Infraestructura como código",
+    "summary": "Describir servidores y redes en archivos versionados y repetibles."
+  },
+  {
+    "area": "devops",
+    "level": "master",
+    "diagram": "bars",
+    "title": "Observabilidad a escala",
+    "summary": "Métricas, logs y trazas para entender sistemas que ya no caben en la cabeza."
+  },
+  {
+    "area": "dist",
+    "level": "semisenior",
+    "diagram": "loop",
+    "title": "Idempotencia y reintentos",
+    "summary": "Repetir una operación sin que el resultado cambie ni se duplique."
+  },
+  {
+    "area": "dist",
+    "level": "senior",
+    "diagram": "loop",
+    "title": "Consistencia eventual",
+    "summary": "Cuando las réplicas divergen un momento y luego convergen."
+  },
+  {
+    "area": "dist",
+    "level": "senior",
+    "diagram": "flow",
+    "title": "Teorema CAP",
+    "summary": "Qué sacrificas cuando la red se parte entre consistencia y disponibilidad."
+  },
+  {
+    "area": "dist",
+    "level": "master",
+    "diagram": "loop",
+    "title": "Consenso: Raft",
+    "summary": "Cómo varios nodos acuerdan un líder y un mismo log de operaciones."
+  },
+  {
+    "area": "dist",
+    "level": "master",
+    "diagram": "loop",
+    "title": "CRDTs",
+    "summary": "Estructuras que se fusionan solas sin coordinación central."
+  },
+  {
+    "area": "dist",
+    "level": "master",
+    "diagram": "flow",
+    "title": "Relojes lógicos y orden de eventos",
+    "summary": "Ordenar lo que pasó sin un reloj común entre máquinas."
+  },
+  {
+    "area": "sec",
+    "level": "trainee",
+    "diagram": "bars",
+    "title": "Hash y contraseñas",
+    "summary": "Cómo guardar contraseñas sin guardar contraseñas."
+  },
+  {
+    "area": "sec",
+    "level": "junior",
+    "diagram": "flow",
+    "title": "Autenticación vs autorización",
+    "summary": "Quién eres frente a qué puedes hacer: dos preguntas distintas."
+  },
+  {
+    "area": "sec",
+    "level": "junior",
+    "diagram": "flow",
+    "title": "HTTPS y TLS",
+    "summary": "Cómo se cifra la conversación entre el navegador y el servidor."
+  },
+  {
+    "area": "sec",
+    "level": "semisenior",
+    "diagram": "flow",
+    "title": "OAuth 2.0 y OpenID Connect",
+    "summary": "Delegar acceso sin compartir la contraseña."
+  },
+  {
+    "area": "sec",
+    "level": "semisenior",
+    "diagram": "bars",
+    "title": "OWASP: inyección y XSS",
+    "summary": "Las vulnerabilidades web más comunes y cómo cerrarlas."
+  },
+  {
+    "area": "sec",
+    "level": "senior",
+    "diagram": "flow",
+    "title": "Zero trust",
+    "summary": "No confiar en nada por estar dentro de la red."
+  },
+  {
+    "area": "sec",
+    "level": "master",
+    "diagram": "bars",
+    "title": "Modelado de amenazas",
+    "summary": "Anticipar quién atacaría el sistema, cómo y qué protegería primero."
+  },
+  {
+    "area": "qa",
+    "level": "trainee",
+    "diagram": "loop",
+    "title": "Depuración: leer un error",
+    "summary": "Cómo seguir la pista de un error hasta su causa."
+  },
+  {
+    "area": "qa",
+    "level": "junior",
+    "diagram": "flow",
+    "title": "Pruebas unitarias",
+    "summary": "Verifica una pieza de código de forma aislada y repetible."
+  },
+  {
+    "area": "qa",
+    "level": "semisenior",
+    "diagram": "flow",
+    "title": "Pruebas de integración y mocks",
+    "summary": "Probar piezas juntas, y sustituir lo que no quieres llamar de verdad."
+  },
+  {
+    "area": "qa",
+    "level": "semisenior",
+    "diagram": "loop",
+    "title": "TDD y cobertura",
+    "summary": "Escribir la prueba primero y medir qué código queda sin probar."
+  },
+  {
+    "area": "qa",
+    "level": "senior",
+    "diagram": "flow",
+    "title": "Pruebas de carga y caos",
+    "summary": "Someter el sistema a tráfico y fallos para ver cuándo se rompe."
+  },
+  {
+    "area": "qa",
+    "level": "master",
+    "diagram": "bars",
+    "title": "Pruebas basadas en propiedades",
+    "summary": "En vez de ejemplos, reglas que deben cumplirse con miles de entradas."
+  },
+  {
+    "area": "net",
+    "level": "trainee",
+    "diagram": "flow",
+    "title": "IP y puertos",
+    "summary": "La dirección de una máquina y la puerta de cada servicio."
+  },
+  {
+    "area": "net",
+    "level": "trainee",
+    "diagram": "bars",
+    "title": "Linux: procesos y permisos",
+    "summary": "Quién ejecuta qué y qué puede tocar en el sistema."
+  },
+  {
+    "area": "net",
+    "level": "junior",
+    "diagram": "flow",
+    "title": "DNS: de nombre a IP",
+    "summary": "Cómo un nombre de dominio se convierte en una dirección."
+  },
+  {
+    "area": "net",
+    "level": "junior",
+    "diagram": "flow",
+    "title": "TCP vs UDP",
+    "summary": "Fiabilidad frente a velocidad en el transporte de datos."
+  },
+  {
+    "area": "net",
+    "level": "semisenior",
+    "diagram": "flow",
+    "title": "Proxy inverso y CDN",
+    "summary": "Intermediarios que reparten y acercan el contenido al usuario."
+  },
+  {
+    "area": "net",
+    "level": "senior",
+    "diagram": "flow",
+    "title": "Enrutamiento y BGP",
+    "summary": "Cómo viajan los paquetes entre redes de distintas organizaciones."
+  },
+  {
+    "area": "net",
+    "level": "master",
+    "diagram": "loop",
+    "title": "eBPF y el kernel",
+    "summary": "Observar y modificar el comportamiento del sistema operativo en vivo."
+  }
+]

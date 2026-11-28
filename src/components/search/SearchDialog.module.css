@@ -1,0 +1,43 @@
+.dialog {
+  width: min(760px, calc(100vw - 24px));
+  max-width: none;
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  margin: min(12vh, 120px) auto auto;
+  /* Room for the hard shadow of the search. */
+  padding: 0 4px 5px 0;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+}
+
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.dialog > div {
+  max-height: min(640px, calc(100vh - 24px - min(12vh, 120px)));
+  max-height: min(640px, calc(100dvh - 24px - min(12vh, 120px)));
+}
+
+.dialog::backdrop {
+  background: var(--color-backdrop);
+}
+
+/* Phones: the search uses the whole height, above the keyboard. */
+@media (max-width: 599px) {
+  .dialog {
+    margin-top: 12px;
+  }
+
+  .dialog > div {
+    max-height: calc(100vh - 29px);
+    max-height: calc(100dvh - 29px);
+  }
+}
+
+/* The page behind a modal search must not scroll. */
+:global(html):has(.dialog[open]) {
+  overflow: hidden;
+}

@@ -1,0 +1,181 @@
+.scene {
+  container-type: inline-size;
+  overflow: hidden;
+}
+
+.drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.maskStop {
+  stop-color: var(--color-diagram-mask);
+}
+
+.gridCell {
+  fill: none;
+  stroke: var(--color-diagram-grid);
+  stroke-opacity: 0.3;
+  stroke-width: 0.8;
+}
+
+.arrow,
+.brokenArrow {
+  fill: var(--color-diagram-ink);
+  stroke: var(--color-diagram-ink);
+  stroke-linejoin: round;
+  stroke-width: 1;
+}
+
+.brokenArrow {
+  fill: var(--color-diagram-broken);
+  stroke: var(--color-diagram-broken);
+}
+
+.link,
+.broken,
+.edge,
+.outline,
+.icon {
+  fill: none;
+  stroke: var(--color-diagram-ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.9;
+}
+
+.broken {
+  stroke: var(--color-diagram-broken);
+  stroke-dasharray: 7 6;
+  stroke-width: 2;
+}
+
+.edge {
+  stroke-width: 1.5;
+}
+
+.dots {
+  stroke-width: 2.6;
+}
+
+.shadow {
+  fill: var(--color-diagram-shadow);
+  opacity: var(--opacity-diagram-shadow);
+}
+
+.shade {
+  fill: var(--color-diagram-shade);
+  opacity: 0.07;
+}
+
+.highlight {
+  fill: none;
+  stroke: var(--color-diagram-highlight);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-opacity: var(--opacity-diagram-highlight);
+  stroke-width: 1.6;
+}
+
+.glow {
+  fill: var(--color-diagram-glow);
+}
+
+.outage {
+  fill: var(--color-diagram-outage);
+}
+
+.cross {
+  fill: none;
+  stroke: var(--color-diagram-cross);
+  stroke-linecap: round;
+  stroke-width: 2.6;
+}
+
+.label {
+  fill: var(--color-diagram-ink);
+  font: 800 12.5px var(--font-mono);
+  text-anchor: middle;
+}
+
+.foot {
+  fill: var(--color-diagram-shadow);
+  opacity: 0.18;
+}
+
+.person {
+  stroke: var(--color-diagram-ink);
+  stroke-width: 1.25;
+}
+
+.head {
+  fill: var(--color-diagram-head);
+}
+
+.request,
+.reply {
+  fill: var(--color-diagram-packet);
+  stroke: var(--color-diagram-ink);
+  stroke-width: 1.5;
+}
+
+.reply {
+  fill: var(--color-diagram-reply);
+}
+
+.mark {
+  fill: var(--color-diagram-mark-ink);
+  font: 800 11.5px var(--font-mono);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.ok {
+  fill: none;
+  stroke: var(--color-diagram-ok);
+  stroke-width: 1.6;
+}
+
+.fail {
+  fill: var(--color-diagram-fail);
+  stroke: var(--color-diagram-fail-edge);
+  stroke-width: 1.4;
+}
+
+.failCross {
+  fill: none;
+  stroke: var(--color-diagram-cross);
+  stroke-linecap: round;
+  stroke-width: 1.9;
+}
+
+/*
+ * The drawing shrinks with its container, so its labels grow to stay legible. On
+ * narrow containers its empty margins are also cut off.
+ */
+@container (max-width: 620px) {
+  .label {
+    font-size: 14.5px;
+  }
+}
+
+@container (max-width: 520px) {
+  .drawing {
+    width: var(--compact-width, 100%);
+    margin-left: var(--compact-offset, 0);
+  }
+
+  .label {
+    font-size: 17px;
+  }
+
+  .shifted {
+    transform: translateY(var(--label-shift, 0));
+  }
+
+  /* Letter and circle grow together, around the center of the packet. */
+  .marked {
+    transform: scale(1.3);
+  }
+}

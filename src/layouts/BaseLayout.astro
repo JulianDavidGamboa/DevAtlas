@@ -1,0 +1,58 @@
+---
+import '@fontsource-variable/fraunces/opsz.css';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import SearchLauncher from '../components/search/SearchLauncher.astro';
+import Seo from '../components/Seo.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { SITE_DESCRIPTION, SITE_LANGUAGE } from '../lib/seo';
+import themeInitScript from '../scripts/theme-init.js?raw';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Kind of page announced to social networks. */
+  type?: 'website' | 'article';
+  /** Keeps the page out of search engines. */
+  noindex?: boolean;
+  structuredData?: readonly object[];
+}
+
+const { title, description = SITE_DESCRIPTION, type, noindex, structuredData } = Astro.props;
+---
+
+<!doctype html>
+<html lang={SITE_LANGUAGE}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Runs before the first paint so the page never flashes the wrong theme. -->
+    <script is:inline set:html={themeInitScript} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <Seo
+      title={title}
+      description={description}
+      type={type}
+      noindex={noindex}
+      structuredData={structuredData}
+    />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Saltar al contenido</a>
+    <SiteHeader />
+    <main id="main-content" tabindex="-1">
+      <slot />
+    </main>
+    <SiteFooter />
+    <SearchLauncher />
+  </body>
+</html>

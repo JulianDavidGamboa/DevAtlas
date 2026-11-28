@@ -1,0 +1,53 @@
+---
+import SearchPalette from '../components/search/SearchPalette';
+import StaticSearchList from '../components/search/StaticSearchList.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { loadSearchIndex } from '../lib/load-catalog';
+
+const entries = await loadSearchIndex();
+---
+
+<BaseLayout
+  title="Buscar — Dev Atlas"
+  description="Busca conceptos, términos del glosario y rutas por nivel en Dev Atlas."
+>
+  <Fragment slot="head">
+    <noscript>
+      <style is:inline>
+        [data-requires-js] {
+          display: none !important;
+        }
+      </style>
+    </noscript>
+  </Fragment>
+
+  <div class="search-page">
+    <h1 class="visually-hidden">Buscar en Dev Atlas</h1>
+    <div data-requires-js>
+      <div data-search-page>
+        <SearchPalette client:load entries={entries} variant="page" />
+      </div>
+      <p class="note">⌘K (o Ctrl K) abre este buscador encima de cualquier página.</p>
+    </div>
+    <noscript>
+      <StaticSearchList entries={entries} />
+    </noscript>
+  </div>
+</BaseLayout>
+
+<style>
+  .search-page {
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: clamp(24px, 6vw, 56px) var(--page-gutter) 72px;
+  }
+
+  .note {
+    margin: 20px 0 0;
+    color: var(--color-text-muted);
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: center;
+  }
+</style>

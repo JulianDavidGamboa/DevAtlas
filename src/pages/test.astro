@@ -1,0 +1,90 @@
+---
+import LevelTest from '../components/level-test/LevelTest';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getLevel } from '../lib/levels';
+import { loadLevelTest, loadRoutes } from '../lib/load-catalog';
+import { routeAnchorHref } from '../lib/routes';
+
+const [questions, routes] = await Promise.all([loadLevelTest(), loadRoutes()]);
+const advice = routes.map(({ level, recommendation, perfectRecommendation }) => ({
+  level,
+  recommendation,
+  perfectRecommendation,
+}));
+---
+
+<BaseLayout
+  title="Test de nivel — Dev Atlas"
+  description="Diez preguntas para saber por qué ruta de Dev Atlas empezar."
+>
+  <Fragment slot="head">
+    <noscript>
+      <style is:inline>
+        [data-requires-js] {
+          display: none !important;
+        }
+      </style>
+    </noscript>
+  </Fragment>
+
+  <LevelTest client:load questions={questions} routes={advice} />
+
+  <noscript>
+    <div class="fallback">
+      <p>El test necesita JavaScript. Puedes elegir tu ruta directamente:</p>
+      <ul>
+        {
+          routes.map(({ level }) => (
+            <li>
+              <a href={routeAnchorHref(level)}>Ruta {getLevel(level).name}</a>
+              <span>{getLevel(level).description}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </noscript>
+</BaseLayout>
+
+<style>
+  .fallback {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    max-width: 820px;
+    margin: -48px auto 0;
+    padding: 0 var(--page-gutter) 72px;
+    color: var(--color-text-muted);
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    flex-direction: column;
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    min-height: var(--target-size);
+    color: var(--color-ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>

@@ -1,0 +1,73 @@
+---
+// "En la práctica": configuration examples. The ones tied to an algorithm follow
+// the choice made over the diagram; the others always show.
+import { Code } from 'astro:components';
+import type { ComponentProps } from 'astro/types';
+import type { ConceptData } from '../../lib/content-schema';
+
+interface Props {
+  examples: NonNullable<ConceptData['examples']>;
+  /** Diagram of the page, when it has one. */
+  diagramId?: string | undefined;
+  /** Algorithm selected before the reader chooses. */
+  algorithm?: string | undefined;
+}
+
+const { examples, diagramId, algorithm } = Astro.props;
+// Without a diagram there is nothing to switch with, so every example shows.
+const initial = diagramId ? algorithm : undefined;
+---
+
+<section class="examples" aria-labelledby="example-title" data-examples data-diagram={diagramId}>
+  <h2 id="example-title">En la práctica</h2>
+  {
+    examples.map((example) => (
+      <div
+        data-example={example.algorithm}
+        hidden={Boolean(initial && example.algorithm && example.algorithm !== initial)}
+      >
+        <Code
+          code={example.code}
+          lang={example.lang as ComponentProps<typeof Code>['lang']}
+          theme="css-variables"
+          aria-label="Ejemplo de configuración"
+        />
+      </div>
+    ))
+  }
+</section>
+
+<script>
+  import { bindAlgorithmExamples } from '../../lib/diagram/session';
+
+  for (const section of document.querySelectorAll<HTMLElement>('[data-examples][data-diagram]')) {
+    bindAlgorithmExamples(section, section.dataset.diagram!);
+  }
+</script>
+
+<style>
+  .examples {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  h2 {
+    margin: 0;
+    font: 500 22px var(--font-display);
+  }
+
+  .examples :global(pre) {
+    margin: 0;
+    padding: 18px 20px;
+    overflow-x: auto;
+    border: 1px solid var(--color-code-border);
+    border-radius: 14px;
+    font: 400 13px/1.7 var(--font-mono);
+  }
+
+  .examples :global(code) {
+    font: inherit;
+  }
+</style>

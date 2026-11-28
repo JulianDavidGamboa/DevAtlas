@@ -1,0 +1,204 @@
+[
+  {
+    "id": "trainee",
+    "summary": "Bases, estructuras de datos y primeros servicios",
+    "outcomes": [
+      "Leer y escribir programas sencillos.",
+      "Entender cómo se comunican un navegador y un servidor.",
+      "Moverte con Git y la terminal."
+    ],
+    "recommendation": "Te conviene afianzar las bases: variables, funciones, estructuras de datos y cómo se comunican un navegador y un servidor.",
+    "stages": [
+      {
+        "title": "Piensa como programador",
+        "description": "Las ideas básicas que usarás en cualquier lenguaje.",
+        "concepts": [
+          "variables-y-tipos-de-datos",
+          "condicionales-y-bucles",
+          "depuracion-leer-un-error"
+        ]
+      },
+      {
+        "title": "Tu entorno de trabajo",
+        "description": "Herramientas para guardar tu código y moverte por una máquina.",
+        "concepts": ["git-commits-y-ramas", "linux-procesos-y-permisos", "ip-y-puertos"]
+      },
+      {
+        "title": "Cómo habla la web",
+        "description": "Qué pasa entre un navegador y un servidor, y dónde viven los datos.",
+        "concepts": [
+          "http-peticion-y-respuesta",
+          "cliente-servidor",
+          "tablas-filas-y-claves",
+          "hash-y-contrasenas"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "junior",
+    "summary": "APIs, bases de datos y contenedores",
+    "outcomes": [
+      "Construir y probar una API con base de datos.",
+      "Empaquetar tu aplicación y entender su seguridad básica.",
+      "Depurar problemas de red y de datos."
+    ],
+    "recommendation": "Ya manejas lo básico. Lo que más te sirve ahora es construir APIs, usar bases de datos y empaquetar con contenedores.",
+    "stages": [
+      {
+        "title": "Código sólido",
+        "description": "Estructura y verifica lo que escribes.",
+        "concepts": ["recursion", "programacion-orientada-a-objetos", "pruebas-unitarias"]
+      },
+      {
+        "title": "Datos y APIs",
+        "description": "Guarda, consulta y expone información.",
+        "concepts": ["sql-joins", "api-rest", "cookies-sesiones-y-jwt"]
+      },
+      {
+        "title": "Entregar y proteger",
+        "description": "Empaqueta tu aplicación y entiende cómo viaja por la red.",
+        "concepts": [
+          "docker-imagenes-y-contenedores",
+          "autenticacion-vs-autorizacion",
+          "https-y-tls",
+          "dns-de-nombre-a-ip",
+          "tcp-vs-udp"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "semisenior",
+    "summary": "Concurrencia, caché y depuración",
+    "outcomes": [
+      "Explicar por qué un servicio es lento o falla.",
+      "Diseñar módulos desacoplados.",
+      "Llevar cambios a producción con confianza."
+    ],
+    "recommendation": "Tienes buena base. Toca entender por qué las cosas funcionan así: concurrencia, caché, índices y depuración.",
+    "stages": [
+      {
+        "title": "Cómo corre tu código",
+        "description": "Lo que ocurre bajo tu aplicación cuando hay carga.",
+        "concepts": [
+          "event-loop",
+          "concurrencia-hilos-y-locks",
+          "indices-en-bases-de-datos",
+          "transacciones-y-acid"
+        ]
+      },
+      {
+        "title": "Diseño de servicios",
+        "description": "Cómo organizar un sistema para que pueda cambiar.",
+        "concepts": [
+          "arquitectura-hexagonal",
+          "monolito-vs-microservicios",
+          "cache",
+          "pruebas-de-integracion-y-mocks",
+          "tdd-y-cobertura"
+        ]
+      },
+      {
+        "title": "Producción",
+        "description": "Desplegar, proteger y operar con confianza.",
+        "concepts": [
+          "ci-cd",
+          "kubernetes-pods-y-servicios",
+          "oauth-2-0-y-openid-connect",
+          "owasp-inyeccion-y-xss",
+          "cors-y-el-navegador",
+          "idempotencia-y-reintentos",
+          "proxy-inverso-y-cdn"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "senior",
+    "summary": "Escala, tradeoffs y diseño de sistemas",
+    "outcomes": [
+      "Diseñar un sistema que escale y resista fallos.",
+      "Elegir y justificar tradeoffs.",
+      "Guiar las decisiones técnicas del equipo."
+    ],
+    "recommendation": "Dominas lo práctico. Tu siguiente salto son los tradeoffs: escala, consistencia, fallos y diseño de sistemas.",
+    "stages": [
+      {
+        "title": "Escalar",
+        "description": "Hacer que el sistema crezca con la demanda.",
+        "concepts": [
+          "balanceo-de-carga",
+          "sharding",
+          "replicacion-y-replicas-de-lectura",
+          "autoescalado"
+        ]
+      },
+      {
+        "title": "Resistir",
+        "description": "Diseñar para que los fallos no se propaguen.",
+        "concepts": [
+          "circuit-breaker",
+          "colas-y-mensajeria",
+          "consistencia-eventual",
+          "teorema-cap",
+          "pruebas-de-carga-y-caos"
+        ]
+      },
+      {
+        "title": "Sostener",
+        "description": "Mantener el sistema seguro y evolutivo en el tiempo.",
+        "concepts": [
+          "infraestructura-como-codigo",
+          "zero-trust",
+          "patrones-de-diseno",
+          "websockets-y-tiempo-real",
+          "enrutamiento-y-bgp"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "master",
+    "summary": "Teoría, límites y decisiones de arquitectura",
+    "outcomes": [
+      "Razonar sobre la correctitud de sistemas distribuidos.",
+      "Decidir arquitectura a largo plazo.",
+      "Entender el sistema hasta el kernel."
+    ],
+    "recommendation": "Dominas de trainee a senior. La ruta Master repasa teoría, límites y decisiones de arquitectura a largo plazo.",
+    "perfectRecommendation": "Respondiste todo bien. La ruta Master repasa teoría, límites y decisiones de arquitectura a largo plazo.",
+    "stages": [
+      {
+        "title": "Fundamentos teóricos",
+        "description": "Las garantías y los límites que sostienen todo lo demás.",
+        "concepts": [
+          "consenso-raft",
+          "crdts",
+          "relojes-logicos-y-orden-de-eventos",
+          "event-sourcing-y-cqrs"
+        ]
+      },
+      {
+        "title": "Sistemas a escala",
+        "description": "Decisiones que afectan a toda la organización.",
+        "concepts": [
+          "multi-region-y-failover",
+          "observabilidad-a-escala",
+          "el-optimizador-de-consultas",
+          "http-3-y-quic"
+        ]
+      },
+      {
+        "title": "Bajo el capó",
+        "description": "Entender lo que hay debajo de las abstracciones.",
+        "concepts": [
+          "compiladores-del-codigo-al-ejecutable",
+          "ebpf-y-el-kernel",
+          "modelado-de-amenazas",
+          "pruebas-basadas-en-propiedades"
+        ]
+      }
+    ]
+  }
+]

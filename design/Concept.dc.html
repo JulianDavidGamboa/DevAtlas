@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Balanceo de carga — Dev Atlas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap">
+<style>
+/*theme-start*/:root,[data-theme=light]{--k-1d1b18:#1d1b18;--k-211e1b:#211e1b;--k-2a6f46:#2a6f46;--k-2b2825:#2b2825;--k-34302b:#34302b;--k-3f8f4e:#3f8f4e;--k-4caf50:#4caf50;--k-5c554a:#5c554a;--k-5f584f:#5f584f;--k-6f6961:#6f6961;--k-8a2f6a:#8a2f6a;--k-8f877c:#8f877c;--k-a0560f:#a0560f;--k-a5650c:#a5650c;--k-a8916f:#a8916f;--k-a9c5e8:#a9c5e8;--k-b3d79f:#b3d79f;--k-bcd3ef:#bcd3ef;--k-c0392b:#c0392b;--k-c6bbac:#c6bbac;--k-c9a3bb:#c9a3bb;--k-cbbae6:#cbbae6;--k-cbbfa9:#cbbfa9;--k-cde0f5:#cde0f5;--k-cfe3b2:#cfe3b2;--k-d9ccb5:#d9ccb5;--k-ddd3c5:#ddd3c5;--k-dfebf9:#dfebf9;--k-e3d7c8:#e3d7c8;--k-e7efd9:#e7efd9;--k-e8a33a:#e8a33a;--k-ecd6e4:#ecd6e4;--k-ece2d5:#ece2d5;--k-f0e7dc:#f0e7dc;--k-f1e6d6:#f1e6d6;--k-f4ebe0:#f4ebe0;--k-f6cd82:#f6cd82;--k-f7f0e7:#f7f0e7;--k-f8d5cf:#f8d5cf;--k-f8e6e1:#f8e6e1;--k-f8f0e6:#f8f0e6;--k-f9c697:#f9c697;--k-faf3e9:#faf3e9;--k-fbf6ee:#fbf6ee;--k-fbf7f1:#fbf7f1;--k-fcd4ad:#fcd4ad;--k-fdf6ec:#fdf6ec;--k-fee6cc:#fee6cc}
+[data-theme=dark]{--k-1d1b18:#dad7d3;--k-211e1b:#d7d3d0;--k-2a6f46:#8bcba5;--k-2b2825:#cecbc7;--k-34302b:#c9c5c0;--k-3f8f4e:#71b87f;--k-4caf50:#57ab5a;--k-5c554a:#aea89e;--k-5f584f:#aaa39b;--k-6f6961:#9a958e;--k-8a2f6a:#c675aa;--k-8f877c:#827c72;--k-a0560f:#e3a160;--k-a5650c:#e6ac5c;--k-a8916f:#8e7a5d;--k-a9c5e8:#213d61;--k-b3d79f:#456732;--k-bcd3ef:#233448;--k-c0392b:#c85448;--k-c6bbac:#5a5042;--k-c9a3bb:#623f55;--k-cbbae6:#372b49;--k-cbbfa9:#5d523d;--k-cde0f5:#1c2b3c;--k-cfe3b2:#445826;--k-d9ccb5:#544730;--k-ddd3c5:#423b31;--k-dfebf9:#15212f;--k-e3d7c8:#3f372c;--k-e7efd9:#2c3220;--k-e8a33a:#bc8025;--k-ecd6e4:#34232e;--k-ece2d5:#352d23;--k-f0e7dc:#30281f;--k-f1e6d6:#352c1e;--k-f4ebe0:#2d251b;--k-f6cd82:#835c14;--k-f7f0e7:#282117;--k-f8d5cf:#3b1d18;--k-f8e6e1:#2d1b16;--k-f8f0e6:#292116;--k-f9c697:#723f10;--k-faf3e9:#281f13;--k-fbf6ee:#241d12;--k-fbf7f1:#211b12;--k-fcd4ad:#52361b;--k-fdf6ec:#271d0f;--k-fee6cc:#3d2913}/*theme-end*/
+body{margin:0;background:var(--k-f4ebe0);font-family:Inter,system-ui,sans-serif;color:var(--k-1d1b18)}
+*{box-sizing:border-box} a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--k-1d1b18);outline-offset:2px}
+button{font-family:inherit;cursor:pointer}
+.tool{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:44px;padding:0 14px;border:1.3px solid var(--k-34302b);border-radius:8px;background:var(--k-fbf7f1);box-shadow:0 1.5px 0 var(--k-34302b);color:var(--k-1d1b18);font:600 12px 'JetBrains Mono',monospace;transition:background .15s,transform .15s,box-shadow .15s}
+.tool:hover{background:var(--k-faf3e9)} .tool:active{box-shadow:0 .5px 0 var(--k-34302b);transform:translateY(1px)}
+.st{transition:background .2s,border-color .2s} .st:hover{border-color:var(--k-1d1b18)}
+.nx{transition:transform .25s ease,box-shadow .25s ease} .nx:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(60,40,10,.12)}
+.chip{transition:box-shadow .1s}
+</style>
+</helmet>
+<div data-theme="{{theme}}" style="min-height:100%;display:flex;flex-direction:column;background:var(--k-f4ebe0);color:var(--k-1d1b18)">
+
+<header style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:20px 48px 18px;border-bottom:1px solid var(--k-ddd3c5)">
+  <a href="Main.dc.html" style="display:flex;align-items:center;gap:10px;min-height:44px">
+    <span style="width:28px;height:28px;border-radius:8px;background:var(--k-1d1b18);display:flex;align-items:center;justify-content:center;font:600 13px 'JetBrains Mono',monospace;color:var(--k-f4ebe0)">{}</span>
+    <span style="font:600 22px 'Fraunces',serif">Dev Atlas</span>
+  </a>
+  <nav aria-label="Principal" style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 32px;font:500 15px Inter,sans-serif">
+    <a href="Main.dc.html" aria-current="page" style="min-height:44px;display:flex;align-items:center;border-bottom:2px solid var(--k-1d1b18);font-weight:600">Conceptos</a>
+    <a href="Routes.dc.html" style="min-height:44px;display:flex;align-items:center;border-bottom:2px solid transparent;font-weight:500">Rutas por nivel</a>
+    <a href="Glossary.dc.html" style="min-height:44px;display:flex;align-items:center;border-bottom:2px solid transparent;font-weight:500">Glosario</a>
+  </nav>
+  <div style="display:flex;align-items:center;gap:8px">
+    <a href="Search.dc.html" aria-label="Buscar en todo el sitio" style="height:44px;display:flex;align-items:center;gap:10px;padding:0 12px 0 16px;border:1px solid var(--k-cbbfa9);border-radius:999px;background:var(--k-fbf6ee);color:var(--k-5c554a);font:500 14px Inter,sans-serif">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg>
+      <span>Buscar</span>
+      <kbd style="font:600 11px 'JetBrains Mono',monospace;padding:3px 6px;border:1px solid var(--k-c6bbac);border-radius:5px;background:var(--k-f4ebe0);color:var(--k-5c554a)">⌘K</kbd>
+    </a>
+    <button onClick="{ toggleTheme }" aria-label="{themeLabel}" style="width:44px;height:44px;border-radius:10px;border:1px solid var(--k-cbbfa9);background:var(--k-fbf6ee);color:var(--k-1d1b18);display:grid;place-items:center;padding:0">
+      <sc-if value="{isLight}" hint-placeholder-val="{true}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></sc-if>
+      <sc-if value="{isDark}" hint-placeholder-val="{false}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></sc-if>
+    </button>
+  </div>
+</header>
+
+<div style="display:flex;flex-wrap:wrap;gap:40px;padding:40px 48px 56px;max-width:1440px;width:100%;margin:0 auto;align-items:flex-start">
+
+  <main style="flex:999 1 620px;min-width:0;display:flex;flex-direction:column;gap:24px">
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <nav aria-label="Ruta de navegación" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;font:500 13px 'JetBrains Mono',monospace;color:var(--k-6f6961)">
+      <a href="Main.dc.html" style="min-height:44px;display:flex;align-items:center;text-decoration:underline">Conceptos</a><span aria-hidden="true">/</span>
+      <a href="Main.dc.html" style="min-height:44px;display:flex;align-items:center;text-decoration:underline">Arquitectura</a><span aria-hidden="true">/</span>
+      <span aria-current="page" style="color:var(--k-1d1b18)">Balanceo de carga</span>
+    </nav>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+        <span style="padding:6px 12px;border-radius:999px;background:var(--k-8a2f6a);color:var(--k-fbf6ee);font:600 11px/1 'JetBrains Mono',monospace;letter-spacing:.08em">SENIOR</span>
+        <span style="font:400 13px Inter,sans-serif;color:var(--k-6f6961)">Arquitectura · 5 pasos</span>
+      </div>
+      <h1 style="margin:0;font:500 52px/1.05 'Fraunces',serif;letter-spacing:-.02em">Balanceo de carga</h1>
+      <p style="margin:0;font:400 18px/1.55 Inter,sans-serif;color:var(--k-6f6961);max-width:640px">Un balanceador reparte las peticiones entre varios servidores para que ninguno se sature y el sistema siga respondiendo si uno cae.</p>
+    </div>
+
+    <section style="position:relative;background:var(--k-faf3e9);border:1px solid var(--k-ddd3c5);border-radius:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 1px 0 rgba(80,60,35,.06),0 10px 22px -16px rgba(80,60,35,.4);padding:12px;display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:10px">
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <sc-for list="{{chips}}" as="c" hint-placeholder-count="5">
+            <div class="chip" style="position:relative;min-width:112px;padding:6px 11px 7px 12px;border:1px solid var(--k-c6bbac);border-radius:9px;background:var(--k-fbf7f1);box-shadow:{{c.sh}};transform:translateY({{c.ty}}px);display:flex;flex-direction:column;gap:2px">
+              <span style="position:absolute;left:-1px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:{{c.bar}}"></span>
+              <span style="font:700 9.5px 'JetBrains Mono',monospace;letter-spacing:.04em;text-transform:uppercase;color:var(--k-6f6961)">{{c.label}}</span>
+              <span style="display:block;font:800 15px 'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;color:{{c.fg}};opacity:{{c.vop}};transform:translateY({{c.vty}}px)">{{c.value}}</span>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="tool" onClick="{{ replay }}" title="Repetir este paso">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            <span>Repetir</span>
+          </button>
+          <button class="tool" onClick="{{ toggle }}" aria-pressed="{{ paused }}" title="Pausar el tráfico">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+            <span>{{pauseLabel}}</span>
+          </button>
+        </div>
+      </div>
+
+      <svg viewBox="0 0 640 340" role="img" aria-label="Diagrama animado: usuarios, balanceador y servidores intercambiando peticiones" style="display:block;width:100%;height:auto">
+        <defs>
+          <linearGradient id="g-blue-top" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="var(--k-dfebf9)"/><stop offset="1" stop-color="var(--k-cde0f5)"/></linearGradient>
+          <linearGradient id="g-blue-side" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--k-bcd3ef)"/><stop offset="1" stop-color="var(--k-a9c5e8)"/></linearGradient>
+          <linearGradient id="g-orange-top" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="var(--k-fee6cc)"/><stop offset="1" stop-color="var(--k-fcd4ad)"/></linearGradient>
+          <linearGradient id="g-orange-side" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--k-f9c697)"/><stop offset="1" stop-color="#f3b47f"/></linearGradient>
+          <linearGradient id="g-slab-top" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="var(--k-f7f0e7)"/><stop offset="1" stop-color="var(--k-f0e7dc)"/></linearGradient>
+          <linearGradient id="g-slab-side" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--k-ece2d5)"/><stop offset="1" stop-color="var(--k-e3d7c8)"/></linearGradient>
+          <filter id="blur-lg" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6.5"/></filter>
+          <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
+          <marker id="arrow" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse" markerUnits="strokeWidth"><path d="M1,1.2 L9,5 L1,8.8 Z" fill="var(--k-211e1b)" stroke="var(--k-211e1b)" stroke-width="1" stroke-linejoin="round"/></marker>
+          <marker id="arrow-red" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse" markerUnits="strokeWidth"><path d="M1,1.2 L9,5 L1,8.8 Z" fill="var(--k-c0392b)" stroke="var(--k-c0392b)" stroke-width="1" stroke-linejoin="round"/></marker>
+          <pattern id="iso-grid" patternUnits="userSpaceOnUse" x="0" y="-7" width="28" height="14"><path d="M0 7 L14 0 L28 7 L14 14 Z" fill="none" stroke="var(--k-a8916f)" stroke-opacity=".3" stroke-width=".8"/></pattern>
+          <radialGradient id="grid-fade" gradientUnits="userSpaceOnUse" cx="320" cy="170" r="340" gradientTransform="translate(320 170) scale(1 0.6) translate(-320 -170)"><stop offset="0" stop-color="#fff"/><stop offset=".42" stop-color="#fff" stop-opacity=".92"/><stop offset=".78" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+          <mask id="grid-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="340"><rect x="0" y="0" width="640" height="340" fill="url(#grid-fade)"/></mask>
+        </defs>
+        <rect x="0" y="0" width="640" height="340" fill="url(#iso-grid)" mask="url(#grid-mask)"/>
+
+        <sc-for list="{{links}}" as="l" hint-placeholder-count="5">
+          <path d="{{l.d}}" fill="none" stroke="{{l.stroke}}" stroke-width="{{l.sw}}" stroke-dasharray="{{l.dash}}" stroke-linecap="round" stroke-linejoin="round" opacity="{{l.op}}" marker-end="{{l.marker}}"/>
+        </sc-for>
+
+        <sc-for list="{{ents}}" as="e" hint-placeholder-count="5">
+          <g transform="{{e.tf}}" opacity="{{e.op}}">
+            <path d="{{e.shadow}}" transform="translate(0 9)" fill="#6b5236" opacity=".22" filter="url(#blur-lg)"/>
+            <sc-if value="{{e.glow}}" hint-placeholder-val="{{false}}"><path d="{{e.glowD}}" fill="#f0552f" opacity="{{e.glowOp}}" filter="url(#glow)"/></sc-if>
+            <path d="{{e.left}}" fill="{{e.gs}}"/>
+            <path d="{{e.right}}" fill="{{e.gs}}"/>
+            <path d="{{e.right}}" fill="#3a2a14" opacity=".07"/>
+            <path d="{{e.top}}" fill="{{e.gt}}"/>
+            <path d="{{e.hl}}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="{{e.inner}}" fill="none" stroke="var(--k-211e1b)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="{{e.outline}}" fill="none" stroke="var(--k-211e1b)" stroke-width="1.9" stroke-linejoin="round"/>
+            <sc-if value="{{e.tint}}" hint-placeholder-val="{{false}}"><path d="{{e.top}}" fill="{{e.tintFill}}" opacity="{{e.tintOp}}"/></sc-if>
+            <sc-if value="{{e.isSrv}}" hint-placeholder-val="{{false}}">
+              <g transform="{{e.iconTf}}" fill="none" stroke="var(--k-211e1b)" stroke-width="1.9" stroke-linecap="round"><rect x="-11" y="-10" width="22" height="8.5" rx="2.2"/><rect x="-11" y="1.5" width="22" height="8.5" rx="2.2"/><path d="M-6.5 -5.75h.01M-6.5 5.75h.01" stroke-width="2.6"/><path d="M1 -5.75h5.5M1 5.75h5.5"/></g>
+            </sc-if>
+            <sc-if value="{{e.isLb}}" hint-placeholder-val="{{false}}">
+              <g transform="{{e.iconTf}}" fill="none" stroke="var(--k-211e1b)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M-12 0H-3M-3 0L8 -8M-3 0H8M-3 0L8 8"/><path d="M5 -11l4 3-4 3M5 5l4 3-4 3" stroke-width="1.7"/></g>
+            </sc-if>
+            <sc-if value="{{e.down}}" hint-placeholder-val="{{false}}"><path d="{{e.xD}}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity="{{e.downOp}}"/></sc-if>
+            <text x="{{e.lx}}" y="{{e.ly}}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="800" fill="var(--k-211e1b)">{{e.label}}</text>
+          </g>
+        </sc-for>
+
+        <g aria-hidden="true">
+          <g transform="translate(70 272) scale(1.3)"><ellipse cx="0" cy="0" rx="5.6" ry="2.8" fill="#6b5236" opacity=".18"/><path d="M-4.4 0V-5Q-4.4-11 0-11Q4.4-11 4.4-5V0Z" fill="var(--k-a9c5e8)" stroke="var(--k-211e1b)" stroke-width="1.25"/><circle cx="0" cy="-15" r="3.6" fill="var(--k-fdf6ec)" stroke="var(--k-211e1b)" stroke-width="1.25"/></g>
+          <g transform="translate(88 262) scale(1.3)"><ellipse cx="0" cy="0" rx="5.6" ry="2.8" fill="#6b5236" opacity=".18"/><path d="M-4.4 0V-5Q-4.4-11 0-11Q4.4-11 4.4-5V0Z" fill="var(--k-f6cd82)" stroke="var(--k-211e1b)" stroke-width="1.25"/><circle cx="0" cy="-15" r="3.6" fill="var(--k-fdf6ec)" stroke="var(--k-211e1b)" stroke-width="1.25"/></g>
+          <g transform="translate(112 262) scale(1.3)"><ellipse cx="0" cy="0" rx="5.6" ry="2.8" fill="#6b5236" opacity=".18"/><path d="M-4.4 0V-5Q-4.4-11 0-11Q4.4-11 4.4-5V0Z" fill="var(--k-b3d79f)" stroke="var(--k-211e1b)" stroke-width="1.25"/><circle cx="0" cy="-15" r="3.6" fill="var(--k-fdf6ec)" stroke="var(--k-211e1b)" stroke-width="1.25"/></g>
+          <g transform="translate(130 272) scale(1.3)"><ellipse cx="0" cy="0" rx="5.6" ry="2.8" fill="#6b5236" opacity=".18"/><path d="M-4.4 0V-5Q-4.4-11 0-11Q4.4-11 4.4-5V0Z" fill="var(--k-cbbae6)" stroke="var(--k-211e1b)" stroke-width="1.25"/><circle cx="0" cy="-15" r="3.6" fill="var(--k-fdf6ec)" stroke="var(--k-211e1b)" stroke-width="1.25"/></g>
+          <g transform="translate(100 284) scale(1.3)"><ellipse cx="0" cy="0" rx="5.6" ry="2.8" fill="#6b5236" opacity=".18"/><path d="M-4.4 0V-5Q-4.4-11 0-11Q4.4-11 4.4-5V0Z" fill="#F3B47F" stroke="var(--k-211e1b)" stroke-width="1.25"/><circle cx="0" cy="-15" r="3.6" fill="var(--k-fdf6ec)" stroke="var(--k-211e1b)" stroke-width="1.25"/></g>
+          <g transform="translate(76 284) scale(1.3)"><ellipse cx="0" cy="0" rx="5.6" ry="2.8" fill="#6b5236" opacity=".18"/><path d="M-4.4 0V-5Q-4.4-11 0-11Q4.4-11 4.4-5V0Z" fill="var(--k-cbbae6)" stroke="var(--k-211e1b)" stroke-width="1.25"/><circle cx="0" cy="-15" r="3.6" fill="var(--k-fdf6ec)" stroke="var(--k-211e1b)" stroke-width="1.25"/></g>
+        </g>
+
+        <sc-for list="{{pkts}}" as="p" hint-placeholder-count="8">
+          <g transform="{{p.tf}}" opacity="{{p.op}}"><circle r="4.3" fill="{{p.fill}}" stroke="var(--k-211e1b)" stroke-width="1.5"/></g>
+        </sc-for>
+        <sc-for list="{{oks}}" as="f" hint-placeholder-count="2">
+          <g transform="{{f.tf}}" opacity="{{f.op}}"><circle r="4.3" fill="none" stroke="#3fa456" stroke-width="1.6"/></g>
+        </sc-for>
+        <sc-for list="{{fails}}" as="f" hint-placeholder-count="2">
+          <g transform="{{f.tf}}"><circle r="5" fill="#e5534b" stroke="#8f2a22" stroke-width="1.4" opacity="{{f.op}}"/><path d="M-3.6,-3.6 L3.6,3.6 M3.6,-3.6 L-3.6,3.6" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" opacity="{{f.xop}}"/></g>
+        </sc-for>
+      </svg>
+
+      <div style="display:flex;flex-wrap:wrap;gap:6px 18px;padding:0 4px 2px;font:400 11px 'JetBrains Mono',monospace;color:var(--k-6f6961)">
+        <span style="display:inline-flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:50%;background:#f3b47f;border:1.5px solid var(--k-211e1b)"></span>petición</span>
+        <span style="display:inline-flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:50%;background:#9fd28f;border:1.5px solid var(--k-211e1b)"></span>respuesta</span>
+        <span style="display:inline-flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:50%;background:#e5534b;border:1.4px solid #8f2a22"></span>fallo</span>
+        <span style="margin-left:auto">simulación con valores de ejemplo</span>
+      </div>
+    </section>
+
+    <section aria-label="Control de pasos" style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
+      <button class="tool" onClick="{{ prev }}" aria-label="Paso anterior">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg>
+        <span>Anterior</span>
+      </button>
+      <div role="group" aria-label="Pasos del diagrama" style="flex:1 1 200px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px">
+        <sc-for list="{{segs}}" as="g" hint-placeholder-count="5">
+          <button onClick="{{ g.pick }}" aria-label="{{g.aria}}" aria-current="{{g.cur}}" style="height:44px;display:flex;align-items:center;background:transparent;border:0;padding:0"><span style="display:block;width:100%;height:{{g.h}}px;border-radius:6px;background:{{g.bg}};transition:background .3s,height .3s"></span></button>
+        </sc-for>
+      </div>
+      <button class="tool" onClick="{{ next }}" aria-label="Paso siguiente" style="background:var(--k-1d1b18);color:var(--k-f4ebe0);border-color:var(--k-1d1b18)">
+        <span>Siguiente</span>
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>
+      </button>
+    </section>
+
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <h2 style="margin:0;font:500 26px 'Fraunces',serif">Algoritmo de reparto</h2>
+      <div role="group" aria-label="Algoritmo de reparto" style="display:flex;flex-wrap:wrap;gap:10px">
+        <sc-for list="{{algs}}" as="a" hint-placeholder-count="3">
+          <button class="st" onClick="{{ a.pick }}" aria-pressed="{{ a.on }}" style="min-height:44px;padding:0 20px;border-radius:999px;border:1px solid {{a.bd}};background:{{a.bg}};color:{{a.fg}};font:500 15px Inter,sans-serif">{{a.name}}</button>
+        </sc-for>
+      </div>
+    </div>
+  
+    <section aria-labelledby="code-h" style="background:var(--k-faf3e9);border:1px solid var(--k-ddd3c5);border-radius:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 10px 22px -16px rgba(80,60,35,.4);padding:24px;display:flex;flex-direction:column;gap:16px">
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <h2 id="code-h" style="margin:0;font:500 26px 'Fraunces',serif">Código real</h2>
+        <p style="margin:0;font:400 15px/1.55 Inter,sans-serif;color:var(--k-5c554a);max-width:680px">El mismo balanceador en cinco lenguajes: los tres algoritmos del diagrama, health check y un uso mínimo.</p>
+      </div>
+      <div role="tablist" aria-label="Lenguaje" style="display:flex;flex-wrap:wrap;gap:8px">
+        <sc-for list="{{code.tabs}}" as="t" hint-placeholder-count="5">
+          <button role="tab" class="pill" aria-selected="{{ t.on }}" onClick="{{ t.pick }}" style="min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid {{t.bd}};background:{{t.bg}};color:{{t.fg}}">{{t.name}}</button>
+        </sc-for>
+      </div>
+      <div role="tabpanel" style="border-radius:14px;background:var(--k-1d1b18);color:var(--k-f4ebe0);overflow:hidden">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 20px;border-bottom:1px solid var(--k-34302b)">
+          <span style="font:500 12px 'JetBrains Mono',monospace;color:var(--k-c6bbac)">{{code.file}}</span>
+          <button class="tool" onClick="{{ code.copy }}" style="min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--k-5f584f);background:transparent;color:var(--k-f4ebe0);font:500 13px Inter,sans-serif">{{code.copyLabel}}</button>
+        </div>
+        <pre tabindex="0" style="margin:0;padding:18px 20px;max-height:560px;overflow:auto;font:400 13px/1.7 'JetBrains Mono',monospace;white-space:pre">{{code.text}}</pre>
+      </div>
+      <p style="margin:0;font:400 14px/1.55 Inter,sans-serif;color:var(--k-5c554a)">{{code.note}}</p>
+    </section>
+
+    <section aria-labelledby="quiz-h" style="background:var(--k-faf3e9);border:1px solid var(--k-ddd3c5);border-radius:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 10px 22px -16px rgba(80,60,35,.4);padding:24px;display:flex;flex-direction:column;gap:18px">
+      <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px">
+        <h2 id="quiz-h" style="margin:0;font:500 26px 'Fraunces',serif">Comprueba lo aprendido</h2>
+        <span aria-live="polite" style="font:600 12px 'JetBrains Mono',monospace;color:var(--k-5c554a)">{{qz.progress}}</span>
+      </div>
+      <sc-if value="{{qz.running}}" hint-placeholder-val="{{true}}">
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div aria-hidden="true" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">
+            <sc-for list="{{qz.bars}}" as="b" hint-placeholder-count="4"><span style="display:block;height:6px;border-radius:3px;background:{{b.bg}};transition:background .3s"></span></sc-for>
+          </div>
+          <p style="margin:0;font:600 19px/1.4 Inter,sans-serif">{{qz.q}}</p>
+          <div role="group" aria-label="Opciones de respuesta" style="display:flex;flex-direction:column;gap:10px">
+            <sc-for list="{{qz.opts}}" as="o" hint-placeholder-count="4">
+              <button class="st" onClick="{{ o.pick }}" aria-disabled="{{ o.locked }}" style="display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 16px;text-align:left;border:1.5px solid {{o.bd}};border-radius:12px;background:{{o.bg}};color:{{o.fg}};font:500 15px/1.45 Inter,sans-serif">
+                <span style="flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid {{o.mbd}};background:{{o.mbg}};color:{{o.mfg}};display:grid;place-items:center;font:700 12px 'JetBrains Mono',monospace">{{o.mark}}</span>
+                <span>{{o.text}}</span>
+              </button>
+            </sc-for>
+          </div>
+          <sc-if value="{{qz.answered}}" hint-placeholder-val="{{false}}">
+            <div aria-live="polite" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;border-radius:12px;background:{{qz.fbBg}};border:1px solid {{qz.fbBd}}">
+              <p style="margin:0;flex:1 1 320px;font:400 15px/1.55 Inter,sans-serif"><strong style="font-weight:700">{{qz.verdict}}</strong> {{qz.explain}}</p>
+              <button class="tool" onClick="{{ qz.next }}" style="background:var(--k-1d1b18);color:var(--k-f4ebe0);border-color:var(--k-1d1b18)">{{qz.nextLabel}}</button>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+      <sc-if value="{{qz.finished}}" hint-placeholder-val="{{false}}">
+        <div aria-live="polite" style="display:flex;flex-direction:column;align-items:flex-start;gap:14px">
+          <span style="font:500 56px/1 'Fraunces',serif;color:var(--k-8a2f6a)">{{qz.score}} de {{qz.total}}</span>
+          <p style="margin:0;font:400 16px/1.55 Inter,sans-serif;color:var(--k-5c554a);max-width:560px">{{qz.message}}</p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px">
+            <button class="tool" onClick="{{ qz.retry }}">Repetir el quiz</button>
+            <a class="tool" href="Routes.dc.html" style="background:var(--k-1d1b18);color:var(--k-f4ebe0);border-color:var(--k-1d1b18)">Seguir con la ruta Senior</a>
+          </div>
+        </div>
+      </sc-if>
+    </section>
+  </main>
+
+  <aside style="flex:1 1 320px;max-width:420px;min-width:0;display:flex;flex-direction:column;gap:28px">
+    <section style="display:flex;flex-direction:column;gap:12px">
+      <h2 style="margin:0;font:500 22px 'Fraunces',serif">Guía paso a paso</h2>
+      <ol aria-live="polite" style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px">
+        <sc-for list="{{guide}}" as="s" hint-placeholder-count="5">
+          <li><button class="st" onClick="{{ s.pick }}" aria-expanded="{{ s.open }}" style="width:100%;text-align:left;display:flex;flex-direction:column;gap:10px;padding:10px 12px;border:1px solid {{s.bd}};border-radius:12px;background:{{s.bg}};color:var(--k-1d1b18);font:inherit;min-height:48px">
+            <span style="display:flex;align-items:center;gap:10px">
+              <span style="flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid {{s.nbd}};background:{{s.nbg}};color:{{s.nfg}};display:grid;place-items:center;font:700 12px 'JetBrains Mono',monospace">
+                <sc-if value="{{s.done}}" hint-placeholder-val="{{false}}"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg></sc-if>
+                <sc-if value="{{s.todo}}" hint-placeholder-val="{{true}}"><span>{{s.n}}</span></sc-if>
+              </span>
+              <span style="font:600 15px/1.3 Inter,sans-serif">{{s.title}}</span>
+            </span>
+            <sc-if value="{{s.open}}" hint-placeholder-val="{{false}}">
+              <span style="display:flex;flex-direction:column;gap:10px;padding-left:36px">
+                <span style="display:block;font:400 14px/1.55 Inter,sans-serif;color:var(--k-6f6961)">{{s.text}}</span>
+                <span style="display:block;padding:8px 10px;border-radius:8px;background:var(--k-f1e6d6);font:400 13px/1.5 Inter,sans-serif;color:var(--k-1d1b18)"><strong style="font:700 10.5px 'JetBrains Mono',monospace;letter-spacing:.06em;color:var(--k-8a2f6a)">OBSERVA</strong><br>{{s.watch}}</span>
+                <span style="display:block;font:500 12px/1.5 'JetBrains Mono',monospace;color:var(--k-6f6961)"><strong style="font-weight:700;color:var(--k-1d1b18)">CAMBIA</strong> {{s.delta}}</span>
+              </span>
+            </sc-if>
+          </button></li>
+        </sc-for>
+      </ol>
+    </section>
+    <section style="display:flex;flex-direction:column;gap:12px">
+      <h2 style="margin:0;font:500 22px 'Fraunces',serif">En la práctica</h2>
+      <pre style="margin:0;padding:18px 20px;border-radius:14px;background:var(--k-1d1b18);color:var(--k-f4ebe0);font:400 13px/1.7 'JetBrains Mono',monospace;overflow-x:auto;white-space:pre">{{config}}</pre>
+    </section>
+    <section style="display:flex;flex-direction:column;gap:12px">
+      <h2 style="margin:0;font:500 22px 'Fraunces',serif">Qué se espera de un senior</h2>
+      <ul style="margin:0;padding:0 0 0 20px;display:flex;flex-direction:column;gap:10px;font:400 15px/1.55 Inter,sans-serif;color:var(--k-6f6961)">
+        <li>Elegir el algoritmo según el tipo de carga, no por costumbre.</li>
+        <li>Definir health checks y qué pasa cuando un servidor deja de responder.</li>
+        <li>Decidir entre sesiones pegajosas y servidores sin estado.</li>
+      </ul>
+    </section>
+  </aside>
+</div>
+
+<section style="padding:0 48px 72px;max-width:1440px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:20px">
+  <h2 style="margin:0;font:500 30px 'Fraunces',serif">Ruta de aprendizaje</h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px">
+    <sc-for list="{{trail}}" as="t" hint-placeholder-count="4">
+      <a href="Main.dc.html" class="nx" style="display:flex;flex-direction:column;gap:10px;padding:18px;background:var(--k-fbf6ee);border:1px solid var(--k-ddd3c5);border-radius:16px">
+        <span style="font:600 11px/1 'JetBrains Mono',monospace;letter-spacing:.08em;color:var(--k-6f6961)">{{t.tag}}</span>
+        <span style="font:600 12px/1 'JetBrains Mono',monospace;letter-spacing:.08em;color:{{t.color}}">{{t.level}}</span>
+        <span style="font:600 20px/1.2 'Fraunces',serif">{{t.title}}</span>
+      </a>
+    </sc-for>
+  </div>
+</section>
+
+<footer style="margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:24px 48px;border-top:1px solid var(--k-ddd3c5);font:400 14px Inter,sans-serif;color:var(--k-5c554a)">
+  <span>Dev Atlas · conceptos explicados con diagramas animados, de trainee a master.</span>
+  <nav aria-label="Secundaria" style="display:flex;flex-wrap:wrap;gap:4px 24px">
+    <a href="Main.dc.html" style="min-height:44px;display:flex;align-items:center">Conceptos</a>
+    <a href="Routes.dc.html" style="min-height:44px;display:flex;align-items:center">Rutas por nivel</a>
+    <a href="Glossary.dc.html" style="min-height:44px;display:flex;align-items:center">Glosario</a>
+  </nav>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":1900}}'>
+class Component extends DCLogic {
+  ensure() {
+    if (this._ok) return;
+    this._ok = true;
+    this._step = 0; this._alg = 'rr'; this._paused = false;
+    this.pk = []; this.fx = []; this.acc = 0; this.rr = 0; this.el = 0; this.t = 0;
+    this.eo = { lb: 0, B: 0, C: 0 }; this.lo = { direct: 1 }; this.glow = 1; this.down = 0;
+    this.chipVal = {}; this.chipAt = {};
+    const P = { users: [100, 270], lb: [290, 175], A: [500, 175], B: [500, 70], C: [500, 280] };
+    const mk = (a, b, s, e) => {
+      const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+      const p0 = [a[0] + ux * s, a[1] + uy * s], p1 = [b[0] - ux * e, b[1] - uy * e];
+      return { p0, p1, ux, uy, len: Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) };
+    };
+    this.P = P;
+    this.LK = { direct: mk(P.users, P.A, 40, 40), uLB: mk(P.users, P.lb, 40, 22), lbA: mk(P.lb, P.A, 40, 42), lbB: mk(P.lb, P.B, 24, 26), lbC: mk(P.lb, P.C, 24, 26) };
+  }
+  componentDidMount() {
+    this.ensure();
+    try { if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) this._paused = true; } catch (e) {}
+    let last = 0;
+    const loop = (ts) => {
+      this._raf = requestAnimationFrame(loop);
+      if (last && ts - last < 32) return;
+      const dt = last ? Math.min(0.05, (ts - last) / 1000) : 0.033;
+      last = ts;
+      this.tick(dt);
+      this.setState({ f: ts });
+    };
+    this._raf = requestAnimationFrame(loop);
+  }
+
+  codeVals() {
+    const CODE = {"java": {"file": "LoadBalancer.java", "note": "Java 17+. Solo usa la librería estándar. Los contadores son atómicos porque cada petición corre en su propio hilo.", "code": "import java.net.URI;\nimport java.net.http.*;\nimport java.time.Duration;\nimport java.util.*;\nimport java.util.concurrent.atomic.*;\n\npublic class LoadBalancer {\n\n    record Server(String url, AtomicInteger active, AtomicBoolean healthy) {\n        Server(String url) { this(url, new AtomicInteger(), new AtomicBoolean(true)); }\n    }\n\n    private final List<Server> servers;\n    private final AtomicInteger next = new AtomicInteger();\n    private final HttpClient http = HttpClient.newBuilder()\n            .connectTimeout(Duration.ofSeconds(1)).build();\n\n    public LoadBalancer(List<String> urls) {\n        this.servers = urls.stream().map(Server::new).toList();\n    }\n\n    private List<Server> alive() {\n        var alive = servers.stream().filter(s -> s.healthy().get()).toList();\n        if (alive.isEmpty()) throw new IllegalStateException(\"sin servidores sanos\");\n        return alive;\n    }\n\n    // Round robin: uno detrás de otro, en orden\n    public Server roundRobin() {\n        var alive = alive();\n        return alive.get(Math.floorMod(next.getAndIncrement(), alive.size()));\n    }\n\n    // Menos conexiones: el que tenga menos peticiones en curso\n    public Server leastConnections() {\n        return alive().stream()\n                .min(Comparator.comparingInt(s -> s.active().get())).orElseThrow();\n    }\n\n    // Hash de IP: el mismo cliente cae siempre en el mismo servidor\n    public Server ipHash(String clientIp) {\n        var alive = alive();\n        return alive.get(Math.floorMod(clientIp.hashCode(), alive.size()));\n    }\n\n    // Health check: llamar cada pocos segundos (por ejemplo con un ScheduledExecutorService)\n    public void checkHealth() {\n        for (var s : servers) {\n            try {\n                var req = HttpRequest.newBuilder(URI.create(s.url() + \"/health\"))\n                        .timeout(Duration.ofSeconds(1)).build();\n                s.healthy().set(http.send(req, HttpResponse.BodyHandlers.discarding()).statusCode() == 200);\n            } catch (Exception e) {\n                s.healthy().set(false);\n            }\n        }\n    }\n\n    // Uso: contar la conexión mientras dura la petición\n    public <T> T handle(java.util.function.Function<Server, T> call) {\n        var s = leastConnections();\n        s.active().incrementAndGet();\n        try { return call.apply(s); }\n        finally { s.active().decrementAndGet(); }\n    }\n}"}, "node": {"file": "load-balancer.js", "note": "Node 18+ (usa fetch y AbortSignal.timeout). Node es de un solo hilo, así que los contadores no necesitan bloqueos.", "code": "const http = require('node:http');\n\nclass LoadBalancer {\n  constructor(urls) {\n    this.servers = urls.map((url) => ({ url, active: 0, healthy: true }));\n    this.i = 0;\n  }\n\n  alive() {\n    const alive = this.servers.filter((s) => s.healthy);\n    if (!alive.length) throw new Error('sin servidores sanos');\n    return alive;\n  }\n\n  // Round robin: uno detrás de otro, en orden\n  roundRobin() {\n    const alive = this.alive();\n    return alive[this.i++ % alive.length];\n  }\n\n  // Menos conexiones: el que tenga menos peticiones en curso\n  leastConnections() {\n    return this.alive().reduce((a, b) => (b.active < a.active ? b : a));\n  }\n\n  // Hash de IP: el mismo cliente cae siempre en el mismo servidor\n  ipHash(ip) {\n    const alive = this.alive();\n    let h = 0;\n    for (const c of ip) h = (h * 31 + c.charCodeAt(0)) >>> 0;\n    return alive[h % alive.length];\n  }\n\n  // Health check: se llama cada pocos segundos\n  async checkHealth() {\n    await Promise.all(this.servers.map(async (s) => {\n      try {\n        const r = await fetch(s.url + '/health', { signal: AbortSignal.timeout(1000) });\n        s.healthy = r.ok;\n      } catch {\n        s.healthy = false;\n      }\n    }));\n  }\n}\n\n// Proxy mínimo que usa el balanceador\nconst lb = new LoadBalancer(['http://localhost:3001', 'http://localhost:3002']);\nsetInterval(() => lb.checkHealth(), 5000);\n\nhttp.createServer((req, res) => {\n  let s;\n  try { s = lb.leastConnections(); }\n  catch { res.writeHead(503).end('sin servidores sanos'); return; }\n\n  s.active++;\n  res.on('close', () => { s.active--; });\n\n  const up = http.request(s.url + req.url, { method: req.method, headers: req.headers }, (r) => {\n    res.writeHead(r.statusCode, r.headers);\n    r.pipe(res);\n  });\n  up.on('error', () => { s.healthy = false; if (!res.headersSent) res.writeHead(502).end(); });\n  req.pipe(up);\n}).listen(8080);"}, "python": {"file": "load_balancer.py", "note": "Python 3.9+. Solo librería estándar. El candado protege el contador del round robin cuando hay varios hilos.", "code": "import itertools\nimport threading\nimport urllib.request\nimport zlib\n\n\nclass Server:\n    def __init__(self, url):\n        self.url = url\n        self.active = 0          # peticiones en curso\n        self.healthy = True\n\n\nclass LoadBalancer:\n    def __init__(self, urls):\n        self.servers = [Server(u) for u in urls]\n        self._counter = itertools.count()\n        self._lock = threading.Lock()\n\n    def _alive(self):\n        alive = [s for s in self.servers if s.healthy]\n        if not alive:\n            raise RuntimeError(\"sin servidores sanos\")\n        return alive\n\n    # Round robin: uno detrás de otro, en orden\n    def round_robin(self):\n        alive = self._alive()\n        with self._lock:\n            n = next(self._counter)\n        return alive[n % len(alive)]\n\n    # Menos conexiones: el que tenga menos peticiones en curso\n    def least_connections(self):\n        return min(self._alive(), key=lambda s: s.active)\n\n    # Hash de IP: el mismo cliente cae siempre en el mismo servidor\n    def ip_hash(self, client_ip):\n        alive = self._alive()\n        return alive[zlib.crc32(client_ip.encode()) % len(alive)]\n\n    # Health check: llamar cada pocos segundos (por ejemplo con threading.Timer)\n    def check_health(self):\n        for s in self.servers:\n            try:\n                with urllib.request.urlopen(s.url + \"/health\", timeout=1) as r:\n                    s.healthy = r.status == 200\n            except OSError:\n                s.healthy = False\n\n\n# Uso: contar la conexión mientras dura la petición\nlb = LoadBalancer([\"http://localhost:3001\", \"http://localhost:3002\"])\n\ndef handle(request_fn):\n    s = lb.least_connections()\n    s.active += 1\n    try:\n        return request_fn(s.url)\n    finally:\n        s.active -= 1"}, "go": {"file": "main.go", "note": "Go 1.19+. Usa la librería estándar, incluido el proxy inverso. Los contadores son atómicos porque cada petición corre en su propia goroutine.", "code": "package main\n\nimport (\n\t\"errors\"\n\t\"hash/crc32\"\n\t\"net/http\"\n\t\"net/http/httputil\"\n\t\"net/url\"\n\t\"sync/atomic\"\n\t\"time\"\n)\n\ntype Server struct {\n\tURL     string\n\tActive  atomic.Int64\n\tHealthy atomic.Bool\n}\n\ntype LoadBalancer struct {\n\tservers []*Server\n\tnext    atomic.Uint64\n}\n\nvar ErrNoHealthy = errors.New(\"sin servidores sanos\")\n\nfunc NewLoadBalancer(urls ...string) *LoadBalancer {\n\tlb := &LoadBalancer{}\n\tfor _, u := range urls {\n\t\ts := &Server{URL: u}\n\t\ts.Healthy.Store(true)\n\t\tlb.servers = append(lb.servers, s)\n\t}\n\treturn lb\n}\n\nfunc (lb *LoadBalancer) alive() []*Server {\n\tvar out []*Server\n\tfor _, s := range lb.servers {\n\t\tif s.Healthy.Load() {\n\t\t\tout = append(out, s)\n\t\t}\n\t}\n\treturn out\n}\n\n// Round robin: uno detrás de otro, en orden\nfunc (lb *LoadBalancer) RoundRobin() (*Server, error) {\n\ta := lb.alive()\n\tif len(a) == 0 {\n\t\treturn nil, ErrNoHealthy\n\t}\n\tn := lb.next.Add(1) - 1\n\treturn a[n%uint64(len(a))], nil\n}\n\n// Menos conexiones: el que tenga menos peticiones en curso\nfunc (lb *LoadBalancer) LeastConnections() (*Server, error) {\n\ta := lb.alive()\n\tif len(a) == 0 {\n\t\treturn nil, ErrNoHealthy\n\t}\n\tbest := a[0]\n\tfor _, s := range a[1:] {\n\t\tif s.Active.Load() < best.Active.Load() {\n\t\t\tbest = s\n\t\t}\n\t}\n\treturn best, nil\n}\n\n// Hash de IP: el mismo cliente cae siempre en el mismo servidor\nfunc (lb *LoadBalancer) IPHash(ip string) (*Server, error) {\n\ta := lb.alive()\n\tif len(a) == 0 {\n\t\treturn nil, ErrNoHealthy\n\t}\n\treturn a[crc32.ChecksumIEEE([]byte(ip))%uint32(len(a))], nil\n}\n\n// Health check: se llama cada pocos segundos\nfunc (lb *LoadBalancer) CheckHealth() {\n\tclient := http.Client{Timeout: time.Second}\n\tfor _, s := range lb.servers {\n\t\tresp, err := client.Get(s.URL + \"/health\")\n\t\tok := err == nil && resp.StatusCode == http.StatusOK\n\t\tif err == nil {\n\t\t\tresp.Body.Close()\n\t\t}\n\t\ts.Healthy.Store(ok)\n\t}\n}\n\nfunc main() {\n\tlb := NewLoadBalancer(\"http://localhost:3001\", \"http://localhost:3002\")\n\n\tgo func() {\n\t\tfor range time.Tick(5 * time.Second) {\n\t\t\tlb.CheckHealth()\n\t\t}\n\t}()\n\n\thttp.HandleFunc(\"/\", func(w http.ResponseWriter, r *http.Request) {\n\t\ts, err := lb.LeastConnections()\n\t\tif err != nil {\n\t\t\thttp.Error(w, err.Error(), http.StatusServiceUnavailable)\n\t\t\treturn\n\t\t}\n\t\ts.Active.Add(1)\n\t\tdefer s.Active.Add(-1)\n\n\t\ttarget, _ := url.Parse(s.URL)\n\t\thttputil.NewSingleHostReverseProxy(target).ServeHTTP(w, r)\n\t})\n\thttp.ListenAndServe(\":8080\", nil)\n}"}, "php": {"file": "LoadBalancer.php", "note": "PHP 8.1+ con la extensión APCu. PHP no conserva memoria entre peticiones, por eso el estado (contadores y servidores caídos) vive en APCu. Con varios servidores web usa Redis.", "code": "<?php\ndeclare(strict_types=1);\n\nfinal class LoadBalancer\n{\n    /** @param string[] $urls */\n    public function __construct(private array $urls)\n    {\n        apcu_add('lb:rr', 0);\n    }\n\n    /** @return string[] */\n    private function alive(): array\n    {\n        $alive = array_values(array_filter(\n            $this->urls,\n            fn (string $u) => !apcu_exists(\"lb:down:$u\")\n        ));\n        if ($alive === []) {\n            throw new RuntimeException('sin servidores sanos');\n        }\n        return $alive;\n    }\n\n    // Round robin: uno detrás de otro, en orden\n    public function roundRobin(): string\n    {\n        $alive = $this->alive();\n        return $alive[(apcu_inc('lb:rr') - 1) % count($alive)];\n    }\n\n    // Menos conexiones: el que tenga menos peticiones en curso\n    public function leastConnections(): string\n    {\n        $alive = $this->alive();\n        usort($alive, fn ($a, $b) => $this->active($a) <=> $this->active($b));\n        return $alive[0];\n    }\n\n    // Hash de IP: el mismo cliente cae siempre en el mismo servidor\n    public function ipHash(string $clientIp): string\n    {\n        $alive = $this->alive();\n        return $alive[crc32($clientIp) % count($alive)];\n    }\n\n    // Contar la conexión mientras dura la petición\n    public function handle(callable $call): mixed\n    {\n        $url = $this->leastConnections();\n        apcu_add(\"lb:active:$url\", 0);\n        apcu_inc(\"lb:active:$url\");\n        try {\n            return $call($url);\n        } finally {\n            apcu_dec(\"lb:active:$url\");\n        }\n    }\n\n    // Health check: ejecutar desde cron o un worker cada pocos segundos\n    public function checkHealth(): void\n    {\n        foreach ($this->urls as $url) {\n            $ch = curl_init(\"$url/health\");\n            curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 1]);\n            curl_exec($ch);\n            $ok = curl_getinfo($ch, CURLINFO_HTTP_CODE) === 200;\n            curl_close($ch);\n            $ok ? apcu_delete(\"lb:down:$url\") : apcu_store(\"lb:down:$url\", 1);\n        }\n    }\n\n    private function active(string $url): int\n    {\n        return (int) apcu_fetch(\"lb:active:$url\");\n    }\n}"}};
+    const order = [['java', 'Java'], ['node', 'Node.js'], ['python', 'Python'], ['go', 'Go'], ['php', 'PHP']];
+    const st = this.state || {};
+    const lang = st.lang || 'java';
+    const cur = CODE[lang];
+    return {
+      tabs: order.map(([id, name]) => { const on = id === lang; return { name, on, bg: on ? 'var(--k-1d1b18)' : 'transparent', fg: on ? 'var(--k-f4ebe0)' : 'var(--k-1d1b18)', bd: on ? 'var(--k-1d1b18)' : 'var(--k-c6bbac)', pick: () => this.setState({ lang: id, copied: false }) }; }),
+      file: cur.file, text: cur.code, note: cur.note,
+      copyLabel: st.copied ? 'Copiado' : 'Copiar código',
+      copy: () => {
+        try { navigator.clipboard.writeText(cur.code); } catch (e) {}
+        this.setState({ copied: true });
+        setTimeout(() => { try { this.setState({ copied: false }); } catch (e) {} }, 1800);
+      }
+    };
+  }
+
+  quizVals() {
+    const Q = [
+      { q: '¿Qué hace un balanceador de carga?', o: ['Guarda copias de los datos en varios servidores', 'Reparte las peticiones entre varios servidores', 'Cifra la comunicación entre cliente y servidor', 'Compila el código antes de desplegarlo'], a: 1, e: 'Es la puerta de entrada: recibe las peticiones y decide a qué servidor enviar cada una.' },
+      { q: 'Un servidor está mucho más cargado que los demás. ¿Qué algoritmo se adapta mejor?', o: ['Round robin', 'Hash de IP', 'Menos conexiones', 'Elegir uno al azar'], a: 2, e: 'Menos conexiones mira la carga real de cada servidor; round robin y hash no la tienen en cuenta.' },
+      { q: '¿Para qué sirve un health check?', o: ['Medir cuánto cuesta cada servidor', 'Reiniciar la base de datos cada hora', 'Comprimir las respuestas', 'Detectar servidores caídos para dejar de enviarles tráfico'], a: 3, e: 'Sin health checks, el balanceador seguiría enviando peticiones a un servidor que ya no responde.' },
+      { q: '¿Qué riesgo introduce el propio balanceador?', o: ['Se vuelve un punto único de fallo si no se replica', 'Hace que los servidores pierdan sus datos', 'Impide usar HTTPS', 'Obliga a usar una sola base de datos'], a: 0, e: 'Por eso en producción se ponen varios balanceadores o se usa uno gestionado y redundante.' }
+    ];
+    const st = (this.state && this.state.qz) || { i: 0, pick: -1, score: 0, done: false };
+    const set = (o) => this.setState({ qz: Object.assign({}, st, o) });
+    const cur = Q[Math.min(st.i, Q.length - 1)];
+    const answered = st.pick >= 0, ok = answered && st.pick === cur.a;
+    const L = ['A', 'B', 'C', 'D'];
+    const opts = cur.o.map((t, k) => {
+      let bd = 'var(--k-c6bbac)', bg = 'var(--k-fbf6ee)', fg = 'var(--k-1d1b18)', mbd = 'var(--k-8f877c)', mbg = 'transparent', mfg = 'var(--k-5c554a)', mark = L[k];
+      if (answered && k === cur.a) { bd = 'var(--k-3f8f4e)'; bg = 'var(--k-e7efd9)'; mbd = 'var(--k-3f8f4e)'; mbg = 'var(--k-3f8f4e)'; mfg = 'var(--k-fbf6ee)'; mark = '✓'; }
+      else if (answered && k === st.pick) { bd = 'var(--k-c0392b)'; bg = 'var(--k-f8d5cf)'; mbd = 'var(--k-c0392b)'; mbg = 'var(--k-c0392b)'; mfg = 'var(--k-fbf6ee)'; mark = '✕'; }
+      else if (answered) { fg = 'var(--k-6f6961)'; }
+      return { text: t, mark, bd, bg, fg, mbd, mbg, mfg, locked: answered, pick: () => { if (answered) return; set({ pick: k, score: st.score + (k === cur.a ? 1 : 0) }); } };
+    });
+    const last = st.i + 1 >= Q.length;
+    const msg = st.score === Q.length ? 'Dominas el balanceo de carga. Puedes pasar a la ruta Senior.' : (st.score >= 3 ? 'Muy bien. Repasa el paso donde fallaste y vuelve a intentarlo.' : 'Vuelve a recorrer los pasos del diagrama y prueba otra vez.');
+    return {
+      running: !st.done, finished: !!st.done, answered, score: st.score, total: Q.length, message: msg,
+      progress: st.done ? 'Resultado' : 'Pregunta ' + (st.i + 1) + ' de ' + Q.length,
+      bars: Q.map((x, i) => ({ bg: i < st.i || (i === st.i && answered) ? 'var(--k-8a2f6a)' : (i === st.i ? 'var(--k-c9a3bb)' : 'var(--k-d9ccb5)') })),
+      q: cur.q, opts, verdict: ok ? 'Correcto.' : 'No exactamente.', explain: cur.e,
+      fbBg: ok ? 'var(--k-e7efd9)' : 'var(--k-f8e6e1)', fbBd: ok ? 'var(--k-3f8f4e)' : 'var(--k-c0392b)',
+      nextLabel: last ? 'Ver resultado' : 'Siguiente pregunta',
+      next: () => { if (last) set({ done: true }); else set({ i: st.i + 1, pick: -1 }); },
+      retry: () => this.setState({ qz: { i: 0, pick: -1, score: 0, done: false } })
+    };
+  }
+  componentWillUnmount() { if (this._raf) cancelAnimationFrame(this._raf); }
+  failP(id) {
+    const s = this._step;
+    if (id === 'direct') return 0.35;
+    if (id === 'lbA') return s === 1 ? 0.35 : 0.01;
+    if (id === 'lbB') return s === 4 ? 1 : 0.01;
+    return 0.01;
+  }
+  pickServer() {
+    const s = this._step, a = this._alg;
+    let c = ['A', 'B', 'C'];
+    if (s === 4 && this.el > 1.4) c = ['A', 'C'];
+    if (s <= 2 || a === 'rr') { const v = c[this.rr % c.length]; this.rr += 1; return v; }
+    const w = a === 'lc' ? { A: 0.6, B: 0.35, C: 0.8 } : { A: 3, B: 1, C: 2 };
+    const tot = c.reduce((x, k) => x + w[k], 0);
+    let r = Math.random() * tot;
+    for (const k of c) { r -= w[k]; if (r <= 0) return k; }
+    return c[c.length - 1];
+  }
+  burst(x, y, kind) { this.fx.push({ x, y, kind, age: 0 }); }
+  stepPk(dt) {
+    const s = this._step;
+    this.acc += dt * 2.6;
+    while (this.acc >= 1) {
+      this.acc -= 1;
+      const route = s === 0 ? ['direct'] : (s === 1 ? ['uLB', 'lbA'] : ['uLB', 'lb' + this.pickServer()]);
+      const l0 = this.LK[route[0]];
+      this.pk.push({ route, seg: 0, d: 0, back: false, dwell: 0, op: 1, x: l0.p0[0], y: l0.p0[1] });
+    }
+    const keep = [];
+    for (const n of this.pk) {
+      if (n.dwell > 0) { n.dwell -= dt; if (n.dwell > 0) { keep.push(n); continue; } n.op = 1; }
+      const id = n.route[n.seg], lk = this.LK[id];
+      n.d += 155 * dt;
+      if (n.d >= lk.len) {
+        if (!n.back) {
+          if (n.seg < n.route.length - 1) {
+            n.seg += 1; n.d = 0; n.dwell = 0.16; n.op = 0;
+            const nx = this.LK[n.route[n.seg]]; n.x = nx.p0[0]; n.y = nx.p0[1];
+            keep.push(n); continue;
+          }
+          if (Math.random() < this.failP(id)) { this.burst(lk.p1[0], lk.p1[1], 'fail'); continue; }
+          n.back = true; n.d = 0; n.dwell = 0.12; n.x = lk.p1[0]; n.y = lk.p1[1];
+          keep.push(n); continue;
+        }
+        if (n.seg > 0) {
+          n.seg -= 1; n.d = 0; n.dwell = 0.16; n.op = 0;
+          const pv = this.LK[n.route[n.seg]]; n.x = pv.p1[0]; n.y = pv.p1[1];
+          keep.push(n); continue;
+        }
+        this.burst(lk.p0[0], lk.p0[1], 'ok'); continue;
+      }
+      if (n.back) { n.x = lk.p1[0] - lk.ux * n.d; n.y = lk.p1[1] - lk.uy * n.d; }
+      else { n.x = lk.p0[0] + lk.ux * n.d; n.y = lk.p0[1] + lk.uy * n.d; }
+      keep.push(n);
+    }
+    this.pk = keep;
+  }
+  metrics() {
+    const s = this._step, a = this._alg, el = this.el;
+    let p, e, v;
+    if (s <= 1) { p = ['2.4 s', 'bad']; e = ['17%', 'bad']; v = ['1', 'none']; }
+    else if (s === 2) { p = ['180 ms', 'good']; e = ['0.2%', 'good']; v = ['3 / 3', 'good']; }
+    else if (s === 3) { p = a === 'rr' ? ['160 ms', 'good'] : (a === 'lc' ? ['140 ms', 'good'] : ['230 ms', 'warn']); e = ['0.1%', 'good']; v = ['3 / 3', 'good']; }
+    else if (el < 1.4) { p = ['1.9 s', 'bad']; e = ['6%', 'bad']; v = ['3 / 3', 'none']; }
+    else { p = ['190 ms', 'warn']; e = ['0.1%', 'good']; v = ['2 / 3', 'warn']; }
+    return [
+      { k: 'users', label: 'Usuarios', v: '12,000', l: 'none' },
+      { k: 'rps', label: 'Peticiones / s', v: '480', l: 'none' },
+      { k: 'p95', label: 'Latencia p95', v: p[0], l: p[1] },
+      { k: 'err', label: 'Errores', v: e[0], l: e[1] },
+      { k: 'srv', label: 'Servidores sanos', v: v[0], l: v[1] }
+    ];
+  }
+  tick(dt) {
+    const s = this._step;
+    this.t += dt;
+    const k = Math.min(1, dt * 5);
+    this.eo.lb += ((s >= 1 ? 1 : 0) - this.eo.lb) * k;
+    this.eo.B += ((s >= 2 ? 1 : 0) - this.eo.B) * k;
+    this.eo.C += ((s >= 2 ? 1 : 0) - this.eo.C) * k;
+    this.lo.direct += ((s === 0 ? 1 : 0) - this.lo.direct) * k;
+    this.glow += ((s <= 1 ? 1 : 0) - this.glow) * k;
+    this.down += ((s === 4 ? 1 : 0) - this.down) * k;
+    if (!this._paused) { this.el += dt; this.stepPk(dt); }
+    this.fx = this.fx.filter((f) => { f.age += dt; return f.age < (f.kind === 'fail' ? 0.65 : 0.45); });
+    for (const c of this.metrics()) {
+      if (this.chipVal[c.k] !== undefined && this.chipVal[c.k] !== c.v) this.chipAt[c.k] = this.t;
+      this.chipVal[c.k] = c.v;
+    }
+  }
+  baseVals() {
+    this.ensure();
+    const s = this._step, alg = this._alg, P = this.P, LK = this.LK;
+    const f1 = (n) => Math.round(n * 10) / 10;
+    const names = ['Un servidor', 'Balanceador', 'Más servidores', 'Algoritmo', 'Un fallo'];
+    const algText = {
+      rr: 'Round robin: cada petición va al siguiente servidor de la rotación, sin mirar su carga.',
+      lc: 'Menos conexiones: el balanceador prefiere al servidor con menos trabajo en ese momento.',
+      hash: 'Hash de IP: cada cliente cae siempre en el mismo servidor. Es útil para sesiones, pero reparte peor si unos clientes son muy activos.'
+    };
+    const watchAlg = {
+      rr: 'Los paquetes visitan a los servidores en orden, uno tras otro.',
+      lc: 'Llegan más paquetes al servidor 3, el que tiene menos carga.',
+      hash: 'El servidor 1 recibe más tráfico: el reparto queda desigual.'
+    };
+    const steps = [
+      { title: 'Un solo servidor', text: 'Todo el tráfico llega a una única máquina. Cuando se satura, empieza a rechazar peticiones: cada ✕ es una petición perdida.', watch: 'El brillo rojo del servidor y las ✕ rojas al final del enlace.', delta: '1 servidor · errores 17%' },
+      { title: 'Aparece el balanceador', text: 'Los clientes ya no hablan con el servidor: hablan con el balanceador, que es la nueva puerta de entrada.', watch: 'Los paquetes hacen una parada breve en el balanceador antes de seguir.', delta: '+ balanceador · sigue 1 servidor' },
+      { title: 'Más servidores', text: 'Se añaden dos servidores. El balanceador reparte las peticiones y la carga por máquina baja.', watch: 'Las ✕ desaparecen y los paquetes se reparten entre tres rutas.', delta: '+ 2 servidores · errores 17% → 0.2%' },
+      { title: 'Elegir el algoritmo', text: algText[alg], watch: watchAlg[alg], delta: 'latencia p95 según el algoritmo elegido' },
+      { title: 'Un servidor cae', text: 'El servidor 2 deja de responder. Hasta que el health check lo detecta, algunas peticiones fallan; después el balanceador deja de enviarle tráfico.', watch: 'Las ✕ hacia el servidor 2 aparecen un instante y luego el enlace se corta.', delta: 'servidor 2 caído · 2 de 3 sanos' }
+    ];
+    const blk = (cx, cy, W, H, T) => ({
+      top: 'M' + (cx - W) + ' ' + cy + 'L' + cx + ' ' + (cy - H) + 'L' + (cx + W) + ' ' + cy + 'L' + cx + ' ' + (cy + H) + 'Z',
+      left: 'M' + (cx - W) + ' ' + cy + 'L' + cx + ' ' + (cy + H) + 'L' + cx + ' ' + (cy + H + T) + 'L' + (cx - W) + ' ' + (cy + T) + 'Z',
+      right: 'M' + cx + ' ' + (cy + H) + 'L' + (cx + W) + ' ' + cy + 'L' + (cx + W) + ' ' + (cy + T) + 'L' + cx + ' ' + (cy + H + T) + 'Z',
+      outline: 'M' + (cx - W) + ' ' + cy + 'L' + cx + ' ' + (cy - H) + 'L' + (cx + W) + ' ' + cy + 'L' + (cx + W) + ' ' + (cy + T) + 'L' + cx + ' ' + (cy + H + T) + 'L' + (cx - W) + ' ' + (cy + T) + 'Z',
+      inner: 'M' + (cx - W) + ' ' + cy + 'L' + cx + ' ' + (cy + H) + 'L' + (cx + W) + ' ' + cy + 'M' + cx + ' ' + (cy + H) + 'L' + cx + ' ' + (cy + H + T),
+      hl: 'M' + (cx - W + 5) + ' ' + (cy + 1) + 'L' + cx + ' ' + (cy - H + 2.5) + 'L' + (cx + W - 5) + ' ' + (cy + 1),
+      shadow: 'M' + (cx - W) + ' ' + (cy + T) + 'L' + cx + ' ' + (cy + H + T) + 'L' + (cx + W) + ' ' + (cy + T) + 'L' + cx + ' ' + (cy - H + T) + 'Z',
+      glowD: 'M' + (cx - W - 8) + ' ' + cy + 'L' + cx + ' ' + (cy - H - 4) + 'L' + (cx + W + 8) + ' ' + cy + 'L' + cx + ' ' + (cy + H + 4) + 'Z'
+    });
+    const pulse = 0.4 + 0.6 * (0.5 - 0.5 * Math.cos((this.t * 2 * Math.PI) / 1.3));
+    const mkEnt = (id, label, W, H, T, kind, op, extra) => {
+      const c = P[id === 'users' ? 'users' : id], g = blk(c[0], c[1], W, H, T);
+      const o = Object.assign({
+        tf: 'translate(0 ' + f1(-(1 - op) * 18) + ')', op: f1(op * 100) / 100, label,
+        lx: c[0], ly: c[1] - (kind === 'slab' ? 52 : 24), iconTf: 'translate(' + c[0] + ' ' + (c[1] - 48) + ') scale(.85)',
+        gt: kind === 'blue' ? 'url(#g-blue-top)' : kind === 'orange' ? 'url(#g-orange-top)' : 'url(#g-slab-top)',
+        gs: kind === 'blue' ? 'url(#g-blue-side)' : kind === 'orange' ? 'url(#g-orange-side)' : 'url(#g-slab-side)',
+        isSrv: kind === 'blue', isLb: kind === 'orange', glow: false, glowD: g.glowD, glowOp: 0, tint: false, tintFill: '#f0552f', tintOp: 0,
+        down: false, downOp: 0, xD: 'M' + (c[0] - 10) + ' ' + (c[1] - 5) + 'L' + (c[0] + 10) + ' ' + (c[1] + 5) + 'M' + (c[0] + 10) + ' ' + (c[1] - 5) + 'L' + (c[0] - 10) + ' ' + (c[1] + 5)
+      }, g, extra || {});
+      return o;
+    };
+    const hotA = this.glow > 0.02;
+    const ents = [
+      mkEnt('B', 'Servidor 2', 36, 18, 30, 'blue', this.eo.B, { tint: this.down > 0.02, tintFill: 'var(--k-2b2825)', tintOp: f1(this.down * 0.5) / 1, down: this.down > 0.02, downOp: this.down }),
+      mkEnt('A', 'Servidor 1', 36, 18, 30, 'blue', 1, { glow: hotA, glowOp: f1(this.glow * 0.7 * pulse * 100) / 100, tint: hotA, tintOp: f1(this.glow * 0.3 * 100) / 100 }),
+      mkEnt('lb', 'Balanceador', 34, 17, 24, 'orange', this.eo.lb),
+      mkEnt('users', 'Usuarios', 72, 36, 10, 'slab', 1),
+      mkEnt('C', 'Servidor 3', 36, 18, 30, 'blue', this.eo.C)
+    ];
+    const ink = 'var(--k-211e1b)';
+    const cut = s === 4 && this.el > 1.4;
+    const ln = (id, op, red) => {
+      const l = LK[id];
+      return { d: 'M' + f1(l.p0[0]) + ' ' + f1(l.p0[1]) + 'L' + f1(l.p1[0]) + ' ' + f1(l.p1[1]), stroke: red ? 'var(--k-c0392b)' : ink, sw: red ? 2 : 1.9, dash: red ? '7 6' : 'none', op: f1(op * 100) / 100, marker: red ? 'url(#arrow-red)' : 'url(#arrow)' };
+    };
+    const links = [ln('direct', this.lo.direct), ln('uLB', this.eo.lb), ln('lbA', this.eo.lb), ln('lbB', this.eo.B, cut), ln('lbC', this.eo.C)];
+    const pkts = this.pk.map((n) => ({ tf: 'translate(' + f1(n.x) + ' ' + f1(n.y) + ')', op: n.op, fill: n.back ? '#9fd28f' : '#f3b47f' }));
+    const oks = this.fx.filter((f) => f.kind === 'ok').map((f) => {
+      const u = f.age / 0.45;
+      return { tf: 'translate(' + f1(f.x) + ' ' + f1(f.y) + ') scale(' + f1(0.8 + 1.2 * u) + ')', op: f1(0.9 * (1 - u) * 100) / 100 };
+    });
+    const fails = this.fx.filter((f) => f.kind === 'fail').map((f) => {
+      const u = f.age / 0.65;
+      const sc = u < 0.45 ? 0.7 + 0.55 * (u / 0.45) : 1.25 + 1.05 * ((u - 0.45) / 0.55);
+      return { tf: 'translate(' + f1(f.x) + ' ' + f1(f.y) + ') scale(' + f1(sc * 100) / 100 + ')', op: f1((u < 0.45 ? 1 : 1 - (u - 0.45) / 0.55) * 100) / 100, xop: f1((u < 0.45 ? 1 : 1 - (u - 0.45) / 0.55) * 100) / 100 };
+    });
+    const barC = { good: 'var(--k-4caf50)', warn: 'var(--k-e8a33a)', bad: '#e5534b', none: 'transparent' };
+    const fgC = { good: 'var(--k-1d1b18)', warn: 'var(--k-a5650c)', bad: 'var(--k-c0392b)', none: 'var(--k-1d1b18)' };
+    const chips = this.metrics().map((c) => {
+      const age = this.chipAt[c.k] !== undefined ? this.t - this.chipAt[c.k] : 99;
+      let w = 0, a = 0, ty = 0;
+      if (age < 1.5) { const u = age / 1.5; if (u < 0.15) { const q = u / 0.15; w = 4 * q; a = 0.55 * q; ty = -2 * q; } else { const q = (u - 0.15) / 0.85; w = 4 + 6 * q; a = 0.55 * (1 - q); ty = -2 * (1 - q); } }
+      const vu = age < 0.42 ? age / 0.42 : 1;
+      return { label: c.label, value: c.v, bar: barC[c.l], fg: fgC[c.l], sh: '0 0 0 ' + f1(w) + 'px rgba(127,194,120,' + f1(a * 100) / 100 + ')', ty: f1(ty), vop: f1(vu * 100) / 100, vty: f1((1 - vu) * 4) };
+    });
+    const go = (i) => { this._step = Math.max(0, Math.min(4, i)); this.el = 0; this.pk = []; this.fx = []; this.acc = 0; this.setState({ f: Math.random() }); };
+    const tl = names.map((label, i) => {
+      const cur = i === s, done = i < s;
+      return { n: i + 1, label, cur: cur ? 'step' : 'false', bg: cur ? 'var(--k-cfe3b2)' : (done ? 'var(--k-e7efd9)' : 'var(--k-f8f0e6)'), bd: cur ? '1.5px solid var(--k-1d1b18)' : (done ? '1.3px solid var(--k-34302b)' : '1.3px solid var(--k-5f584f)'), sh: cur ? '1px 1.5px 0 var(--k-1d1b18)' : 'none', tf: cur ? 'scale(1.08)' : 'none', fw: cur ? '700' : '400', fg: cur || done ? 'var(--k-1d1b18)' : 'var(--k-6f6961)', pick: () => go(i) };
+    });
+    const P_ = 'var(--k-8a2f6a)';
+    const algs = [['rr', 'Round robin'], ['lc', 'Menos conexiones'], ['hash', 'Hash de IP']].map(([id, name]) => {
+      const on = alg === id;
+      return { name, on, bg: on ? P_ : 'transparent', fg: on ? 'var(--k-fbf6ee)' : 'var(--k-1d1b18)', bd: on ? P_ : 'var(--k-c6bbac)', pick: () => { this._alg = id; this.setState({ f: Math.random() }); } };
+    });
+    const lines = { rr: '  # round robin (por defecto)', lc: '  least_conn;', hash: '  ip_hash;' };
+    const config = 'upstream api {\n' + lines[alg] + '\n  server 10.0.0.1:8080;\n  server 10.0.0.2:8080;\n  server 10.0.0.3:8080;\n}';
+    const trail = [
+      { tag: 'ANTES', level: 'TRAINEE', color: 'var(--k-2a6f46)', title: 'HTTP: petición y respuesta' },
+      { tag: 'ANTES', level: 'SEMISENIOR', color: 'var(--k-a0560f)', title: 'Caché' },
+      { tag: 'DESPUÉS', level: 'SENIOR', color: P_, title: 'Circuit breaker' },
+      { tag: 'DESPUÉS', level: 'MASTER', color: 'var(--k-1d1b18)', title: 'Multi-región y failover' }
+    ];
+    return {
+      chips, links, ents, pkts, oks, fails, tl, algs, config, trail, qz: this.quizVals(), code: this.codeVals(),
+      segs: names.map((nm, i) => ({ aria: 'Paso ' + (i + 1) + ': ' + nm, cur: i === s ? 'step' : 'false', bg: i <= s ? 'var(--k-8a2f6a)' : 'var(--k-d9ccb5)', h: i === s ? 10 : 6, pick: () => go(i) })),
+      guide: steps.map((st, i) => {
+        const cur = i === s, done = i < s;
+        return { n: i + 1, title: st.title, text: st.text, watch: st.watch, delta: st.delta, open: cur, done, todo: !done, bg: cur ? 'var(--k-ecd6e4)' : 'var(--k-fbf6ee)', bd: cur ? 'var(--k-8a2f6a)' : 'var(--k-ddd3c5)', nbg: cur || done ? 'var(--k-8a2f6a)' : 'var(--k-f8f0e6)', nbd: cur || done ? 'var(--k-8a2f6a)' : 'var(--k-8f877c)', nfg: cur || done ? 'var(--k-fbf6ee)' : 'var(--k-6f6961)', pick: () => go(i) };
+      }),
+      railW: (s / 4) * 100, stepNum: s + 1, stepTitle: steps[s].title, stepText: steps[s].text,
+      prev: () => go(s - 1), next: () => go(s + 1),
+      replay: () => {
+        this.el = 0; this.pk = []; this.fx = []; this.acc = 0;
+        if (s === 1) this.eo.lb = 0; if (s === 2) { this.eo.B = 0; this.eo.C = 0; }
+        this.setState({ f: Math.random() });
+      },
+      toggle: () => { this._paused = !this._paused; this.setState({ f: Math.random() }); },
+      paused: this._paused, pauseLabel: this._paused ? 'Reanudar' : 'Pausar'
+    };
+  }
+
+  themeVals() {
+    const st = this.state || {};
+    const dark = st.dark !== undefined ? !!st.dark : !!(this.props && this.props.dark);
+    return { theme: dark ? 'dark' : 'light', isDark: dark, isLight: !dark, themeLabel: dark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro', toggleTheme: () => this.setState({ dark: !dark }) };
+  }
+  renderVals() { return Object.assign(this.baseVals(), this.themeVals()); }
+}
+</script>
+</body>
+</html>

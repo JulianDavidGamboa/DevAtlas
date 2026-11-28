@@ -1,0 +1,112 @@
+---
+import PageIntro from '../components/PageIntro.astro';
+import RouteExplorer from '../components/routes/RouteExplorer';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getLevel } from '../lib/levels';
+import { loadRoutes } from '../lib/load-catalog';
+import { routeAnchor } from '../lib/routes';
+import filtersPendingScript from '../scripts/filters-pending.js?raw';
+
+const routes = await loadRoutes();
+---
+
+<BaseLayout
+  title="Rutas por nivel — Dev Atlas"
+  description="Una ruta de estudio por nivel, de trainee a master, ordenada en etapas y con tu avance."
+>
+  <Fragment slot="head">
+    <!-- Hides the default route while the URL asks for another one. -->
+    <script is:inline set:html={filtersPendingScript} />
+    <!-- Without scripting every route is shown, with no dead controls. -->
+    <noscript>
+      <style is:inline>
+        [data-requires-js] {
+          display: none !important;
+        }
+        [data-route-panel][hidden] {
+          display: flex !important;
+        }
+        [data-route-title] {
+          position: static !important;
+          width: auto !important;
+          height: auto !important;
+          margin: 0 0 20px;
+          clip-path: none !important;
+          white-space: normal !important;
+          font: 500 34px/1.1 var(--font-display);
+        }
+      </style>
+    </noscript>
+  </Fragment>
+
+  <PageIntro eyebrow="Rutas por nivel" title="Qué estudiar, en qué orden." maxWidth={1440}>
+    Cada ruta ordena los conceptos de un nivel en etapas, de las bases a lo avanzado, mezclando
+    todas las áreas. Marca lo que ya dominas para ver tu avance.
+    <a class="test-link" slot="action" href="/test">
+      ¿No sabes por dónde empezar? Haz el test de nivel →
+    </a>
+  </PageIntro>
+
+  <noscript>
+    <nav class="jump" aria-label="Ir a una ruta">
+      <ul>
+        {
+          routes.map(({ level }) => (
+            <li>
+              <a href={`#${routeAnchor(level)}`}>{getLevel(level).name}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </noscript>
+
+  <RouteExplorer client:load routes={routes} />
+</BaseLayout>
+
+<style>
+  .test-link {
+    display: flex;
+    align-items: center;
+    min-height: var(--target-size);
+    margin-top: 6px;
+    padding: 8px 20px;
+    border: 1.5px solid var(--color-ink);
+    border-radius: 999px;
+    background: var(--color-surface);
+    font-size: 15px;
+    font-weight: 500;
+    transition: transform 0.2s;
+  }
+
+  .test-link:hover {
+    transform: translateY(-1px);
+  }
+
+  .jump {
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 24px var(--page-gutter) 0;
+  }
+
+  .jump ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .jump a {
+    display: flex;
+    align-items: center;
+    min-height: var(--target-size);
+    padding: 0 18px;
+    border: 1px solid var(--color-border-control);
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 500;
+  }
+</style>
